@@ -165,6 +165,24 @@ public final class PageGeometry {
         return new double[] { Math.max(0, 0.66 * median), Math.min(255, 1.33 * median) };
     }
 
+    /**
+     * {@code true} if one side of the polygon (consecutive points) has both endpoints within
+     * {@code marginRatio × long side} of the same image side: the shape is cut by the image border
+     * (docs/algorithm.md, detectPage step 5.2).
+     */
+    public static boolean touchesBorder(double[][] points, int width, int height, double marginRatio) {
+        double m = marginRatio * Math.max(width, height);
+        for (int i = 0; i < points.length; i++) {
+            double[] a = points[i],
+                b = points[(i + 1) % points.length];
+            if (a[0] <= m && b[0] <= m) return true;
+            if (a[0] >= width - 1 - m && b[0] >= width - 1 - m) return true;
+            if (a[1] <= m && b[1] <= m) return true;
+            if (a[1] >= height - 1 - m && b[1] >= height - 1 - m) return true;
+        }
+        return false;
+    }
+
     /** Largest distance between corresponding corners of two quads. */
     public static double maxCornerDistance(double[][] a, double[][] b) {
         double max = 0;

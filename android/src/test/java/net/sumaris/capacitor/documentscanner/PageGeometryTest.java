@@ -2,6 +2,8 @@ package net.sumaris.capacitor.documentscanner;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -218,5 +220,57 @@ public class PageGeometryTest {
             { 60, 1150 }
         };
         assertEquals(5, PageGeometry.maxCornerDistance(ORDERED, shifted), EPS);
+    }
+
+    @Test
+    public void touchesBorder() {
+        // 1000 x 750 image: margin = 10 px
+        double[][] inside = {
+            { 50, 40 },
+            { 900, 60 },
+            { 950, 700 },
+            { 30, 690 }
+        };
+        assertFalse(PageGeometry.touchesBorder(inside, 1000, 750, 0.01));
+        // One corner on the border only: not cut
+        double[][] oneCorner = {
+            { 0, 0 },
+            { 900, 60 },
+            { 950, 700 },
+            { 30, 690 }
+        };
+        assertFalse(PageGeometry.touchesBorder(oneCorner, 1000, 750, 0.01));
+        // Left side along x = 0..10
+        double[][] left = {
+            { 5, 40 },
+            { 900, 60 },
+            { 950, 700 },
+            { 10, 690 }
+        };
+        assertTrue(PageGeometry.touchesBorder(left, 1000, 750, 0.01));
+        // Bottom side along y >= 739
+        double[][] bottom = {
+            { 50, 40 },
+            { 900, 60 },
+            { 950, 745 },
+            { 30, 739 }
+        };
+        assertTrue(PageGeometry.touchesBorder(bottom, 1000, 750, 0.01));
+        // Right side along x >= 989
+        double[][] right = {
+            { 50, 40 },
+            { 989, 60 },
+            { 999, 700 },
+            { 30, 690 }
+        };
+        assertTrue(PageGeometry.touchesBorder(right, 1000, 750, 0.01));
+        // Top side, points in another order (the side is TL -> TR)
+        double[][] top = {
+            { 30, 690 },
+            { 50, 3 },
+            { 900, 8 },
+            { 950, 700 }
+        };
+        assertTrue(PageGeometry.touchesBorder(top, 1000, 750, 0.01));
     }
 }

@@ -20,7 +20,9 @@ import org.json.JSONObject;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.opencv.core.Core;
 import org.opencv.core.Mat;
+import org.opencv.core.Rect;
 import org.opencv.imgproc.Imgproc;
 
 /**
@@ -30,8 +32,8 @@ import org.opencv.imgproc.Imgproc;
  *
  * <p>{@code ground-truth.json}: {@code { "<file>": { "corners": [[x,y] x4 TL,TR,BR,BL] | null, "found": bool,
  * "flags": {"blurry", "glare", "tooSmall"} (optional), "synthetic": bool } }}, images in {@code images/}.
- * The flags are checked on the page warped with the ground truth corners (what {@code enhancePage} receives), or on
- * the whole image when there is no page.
+ * Only the flags present are checked, on the page warped with the ground truth corners (what {@code enhancePage}
+ * receives, {@code paperFormat} of the fixture {@code warp}), or on the whole image when there is no page.
  */
 @RunWith(AndroidJUnit4.class)
 public class FixturesParityTest {
@@ -111,9 +113,13 @@ public class FixturesParityTest {
             // detectPage
             PageDetector.Result r = PageDetector.detect(image);
             String detail = String.format(Locale.ROOT, "%s: found=%s areaRatio=%.3f", file, r.found, r.areaRatio);
+            Log.i(TAG, "CORNERS " + file + " " + r.found + " " + cornersJson(r.corners));
+            if (r.width != w || r.height != h) failures.add(file + ": detectPage size " + r.width + "x" + r.height);
             if (r.found != expectedFound) {
                 failures.add(file + ": detectPage found=" + r.found + ", expected " + expectedFound);
-            } else if (expectedFound && expected != null) {
+            } else if (!expectedFound || expected == null) {
+                if (r.areaRatio != 0) failures.add(file + ": detectPage areaRatio " + r.areaRatio + " (not found)");
+            } else {
                 double diagonal = Math.hypot(w, h);
                 double tolerance = (synthetic ? SYNTHETIC_TOLERANCE : TOLERANCE) * diagonal;
                 double error = PageGeometry.maxCornerDistance(expected, r.corners);
@@ -121,18 +127,22 @@ public class FixturesParityTest {
                 if (error > tolerance) {
                     failures.add(String.format(Locale.ROOT, "%s: detectPage corner error %.1f px > %.1f px", file, error, tolerance));
                 }
+                if (r.areaRatio <= PageDetector.MIN_AREA_RATIO) failures.add(file + ": detectPage areaRatio " + r.areaRatio);
             }
 
-            // warpPage (ground truth corners)
+            // warpPage (ground truth corners, paperFormat of the fixture "warp")
+            JSONObject warp = entry.optJSONObject("warp");
+            boolean a4 = warp != null && "A4".equalsIgnoreCase(warp.optString("paperFormat", "auto"));
             if (expected != null) {
-                int[] size = PageGeometry.warpSize(expected, false, PageWarper.DEFAULT_MAX_SIZE);
-                page = PageWarper.warp(image, expected, false, PageWarper.DEFAULT_MAX_SIZE);
+                int[] size = PageGeometry.warpSize(expected, a4, PageWarper.DEFAULT_MAX_SIZE);
+                if (warp != null && warp.has("width")) size = new int[] { warp.getInt("width"), warp.getInt("height") };
+                page = PageWarper.warp(image, expected, a4, PageWarper.DEFAULT_MAX_SIZE);
                 if (Math.abs(page.cols() - size[0]) > 1 || Math.abs(page.rows() - size[1]) > 1) {
                     failures.add(file + ": warpPage size " + page.cols() + "x" + page.rows() + ", expected " + size[0] + "x" + size[1]);
                 }
             }
 
-            // enhancePage: flags, and white paper / dark ink on the synthetic pages
+            // enhancePage quality flags (only those present), on the warped page or the whole image
             Mat target = page != null ? page : image;
             JSONObject flags = entry.optJSONObject("flags");
             if (flags != null) {
@@ -146,16 +156,40 @@ public class FixturesParityTest {
                 checkFlag(failures, file, "glare", flags, q.glare);
                 checkFlag(failures, file, "tooSmall", flags, q.tooSmall);
             }
-            if (synthetic && page != null) {
+
+            // enhancePage output
+            if (page != null) {
                 Mat enhanced = PageEnhancer.enhance(page);
                 Mat gray = new Mat();
                 Imgproc.cvtColor(enhanced, gray, Imgproc.COLOR_BGR2GRAY);
+                if (enhanced.cols() != page.cols() || enhanced.rows() != page.rows()) {
+                    failures.add(file + ": enhancePage size changed");
+                }
                 long[] hist = PageDetector.histogram(gray);
-                int paper = PageGeometry.percentile(hist, 0.5);
-                int ink = PageGeometry.percentile(hist, 0.001);
-                detail += " paper=" + paper + " ink=" + ink;
-                if (paper < 235) failures.add(file + ": enhancePage paper gray " + paper + " < 235");
-                if (ink >= 120) failures.add(file + ": enhancePage ink gray " + ink + " >= 120");
+                int levels = 0;
+                for (long c : hist) if (c > 0) levels++;
+                // Never binarized: many gray levels remain
+                if (levels <= 64) failures.add(file + ": enhancePage only " + levels + " gray levels");
+                if (synthetic) {
+                    // Paper: bands between 1.5 % and 4 % from each edge (the synthetic pages keep a 5 % blank margin)
+                    int gw = gray.cols(),
+                        gh = gray.rows();
+                    int bx = (int) Math.round(gw * 0.015),
+                        by = (int) Math.round(gh * 0.015);
+                    int bw = (int) Math.round(gw * 0.025),
+                        bh = (int) Math.round(gh * 0.025);
+                    double[] bands = {
+                        meanOf(gray, bx, by, gw - 2 * bx, bh),
+                        meanOf(gray, bx, gh - by - bh, gw - 2 * bx, bh),
+                        meanOf(gray, bx, by, bw, gh - 2 * by),
+                        meanOf(gray, gw - bx - bw, by, bw, gh - 2 * by)
+                    };
+                    double paper = Math.min(Math.min(bands[0], bands[1]), Math.min(bands[2], bands[3]));
+                    int ink = PageGeometry.percentile(hist, 0.01);
+                    detail += String.format(Locale.ROOT, " paper=%.1f ink=%d", paper, ink);
+                    if (paper < 235) failures.add(String.format(Locale.ROOT, "%s: enhancePage paper bands %.1f < 235", file, paper));
+                    if (ink >= 120) failures.add(file + ": enhancePage ink (1 % percentile) " + ink + " >= 120");
+                }
                 gray.release();
                 enhanced.release();
             }
@@ -164,6 +198,22 @@ public class FixturesParityTest {
             image.release();
             if (page != null) page.release();
         }
+    }
+
+    private static double meanOf(Mat gray, int x, int y, int w, int h) {
+        Mat roi = gray.submat(new Rect(x, y, w, h));
+        double mean = Core.mean(roi).val[0];
+        roi.release();
+        return mean;
+    }
+
+    private static String cornersJson(double[][] corners) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < corners.length; i++) {
+            if (i > 0) sb.append(',');
+            sb.append(String.format(Locale.ROOT, "[%.2f,%.2f]", corners[i][0], corners[i][1]));
+        }
+        return sb.append(']').toString();
     }
 
     private static void checkFlag(List<String> failures, String file, String name, JSONObject flags, boolean actual) {

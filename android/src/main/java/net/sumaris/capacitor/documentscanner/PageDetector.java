@@ -21,6 +21,8 @@ public final class PageDetector {
     public static final int MAX_CONTOURS = 10;
     /** A candidate this large is the image border, not a page. */
     public static final double MAX_AREA_RATIO = 0.98;
+    /** A candidate with a side along an image side (within this ratio of the long side) is cut by the border. */
+    public static final double BORDER_MARGIN = 0.01;
 
     public static final class Result {
 
@@ -60,7 +62,9 @@ public final class PageDetector {
         } else {
             bgr.copyTo(small);
         }
-        double imageArea = (double) small.cols() * small.rows();
+        int detectWidth = small.cols(),
+            detectHeight = small.rows();
+        double imageArea = (double) detectWidth * detectHeight;
 
         // 2. Gray + blur
         Mat gray = new Mat();
@@ -93,8 +97,8 @@ public final class PageDetector {
         mask.release();
 
         // 5. Largest candidate (4-vertex first), excluding the image border
-        Candidate best = largest(strong, imageArea);
-        if (best == null) best = largest(weak, imageArea);
+        Candidate best = largest(strong, detectWidth, detectHeight);
+        if (best == null) best = largest(weak, detectWidth, detectHeight);
 
         Result result = new Result();
         result.width = width;
@@ -153,10 +157,13 @@ public final class PageDetector {
         for (MatOfPoint c : contours) c.release();
     }
 
-    private static Candidate largest(List<Candidate> candidates, double imageArea) {
+    /** Step 5: largest candidate below MAX_AREA_RATIO of the image, not cut by the image border. */
+    private static Candidate largest(List<Candidate> candidates, int width, int height) {
+        double imageArea = (double) width * height;
         Candidate best = null;
         for (Candidate c : candidates) {
             if (c.area >= MAX_AREA_RATIO * imageArea) continue;
+            if (PageGeometry.touchesBorder(c.points, width, height, BORDER_MARGIN)) continue;
             if (best == null || c.area > best.area) best = c;
         }
         return best;

@@ -28,12 +28,16 @@ both the ML Kit scanner and the OpenCV fallback. Upstream changes are brought in
 See [docs/android.md](android.md) for the current Java classes. Upstream files
 (`packages/document-scanner/android/src/main/java/io/capawesome/capacitorjs/plugins/mlkit/documentscanner/`):
 
-| Upstream file | Here |
+| Upstream file | Here (`android/src/main/java/net/sumaris/capacitor/documentscanner/`) |
 |---------------|------|
-| `DocumentScannerPlugin.java` | `DocumentScannerPlugin.java` (bridge, also exposes the OpenCV methods) |
-| `DocumentScanner.java` | ML Kit implementation class (see docs/android.md) |
-| `ModuleInstallProgressListener.java` | install progress listener (see docs/android.md) |
-| `*ResultCallback.java` | callbacks (see docs/android.md) |
+| `DocumentScannerPlugin.java` | `DocumentScannerPlugin.java` (bridge; also exposes the OpenCV methods) |
+| `DocumentScanner.java` | `MlKitScanner.java` (the `*ResultCallback` interfaces are nested in it) |
+| `ModuleInstallProgressListener.java` | `ModuleInstallProgressListener.java` |
+| `IsGoogleDocumentScannerModuleAvailableResultCallback.java`, `InstallDocumentScannerModuleResultCallback.java` | nested interfaces of `MlKitScanner` |
+| — | `DeviceRequirements.java` (ours: RAM and emulator checks of `isScannerAvailable`) |
+
+Behaviour differences: `installScanner()` resolves when the install is **completed** (upstream: when it starts) and
+rejects on FAILED/CANCELED; closing the scanner rejects with code `CANCELED`.
 
 ## Sync history
 

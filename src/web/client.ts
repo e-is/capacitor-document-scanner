@@ -40,19 +40,20 @@ class WorkerBackend implements Backend {
   }
 
   static async create(opencvUrl: string): Promise<WorkerBackend> {
-    // OpenCV.js is fetched by the main thread and handed to the worker as a blob: URL, so that the worker never
-    // requests the app's own scheme (e.g. capacitor:// in iOS WKWebView, not always served to workers).
+    // The worker tries the OpenCV.js URL itself first (allowed by a Content Security Policy that allows the script),
+    // then a copy fetched by the main thread, as a blob: URL: for app schemes not served to workers (e.g.
+    // capacitor:// in iOS WKWebView). A CSP may forbid one or the other, rarely both.
     const response = await fetch(opencvUrl);
     if (!response.ok) throw new Error(`Cannot load OpenCV.js from ${opencvUrl}: HTTP ${response.status}`);
     const opencvBlobUrl = URL.createObjectURL(await response.blob());
     try {
-      return await WorkerBackend.start(opencvBlobUrl);
+      return await WorkerBackend.start([opencvUrl, opencvBlobUrl]);
     } finally {
-      URL.revokeObjectURL(opencvBlobUrl); // already evaluated by importScripts (or failed)
+      URL.revokeObjectURL(opencvBlobUrl); // already evaluated by importScripts (or not needed)
     }
   }
 
-  private static async start(opencvUrl: string): Promise<WorkerBackend> {
+  private static async start(opencvUrls: string[]): Promise<WorkerBackend> {
     const url = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: 'text/javascript' }));
     let worker: Worker;
     try {
@@ -63,7 +64,7 @@ class WorkerBackend implements Backend {
     }
     const backend = new WorkerBackend(worker);
     try {
-      await backend.call({ type: 'init', opencvUrl });
+      await backend.call({ type: 'init', opencvUrls });
     } catch (e) {
       worker.terminate();
       throw e;

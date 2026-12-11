@@ -1,11 +1,11 @@
 ---
 name: test-app
-description: Run the example test app of the DocumentScanner plugin on the web (Vite) or on Android (debug APK on an emulator or a device), to check a change by hand.
+description: Run the example test app of the DocumentScanner plugin on the web (Vite), on Android (debug APK on an emulator or a device) or on iOS (Xcode, macOS), to check a change by hand.
 ---
 
 # Test app (`example-app/`)
 
-One French page: Google scanner availability and install, ML Kit scan, OpenCV fallback (image → detect → drag the
+One French page: native scanner availability and install, native scan (ML Kit / VisionKit), OpenCV fallback (image → detect → drag the
 corners → warp, A4 option → enhance), original vs enhanced view with quality flags and timings, log.
 
 Always: Node 24 first in `PATH` (`export PATH=~/.nvm/versions/node/v24.22.3/bin:$PATH`).
@@ -40,7 +40,19 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - Real device with Google Play: "Installer le scanner" then "Scanner" exercises the ML Kit path.
 - Debug: `chrome://inspect` (WebView), `adb logcat | grep -iE 'DocumentScanner|OpenCV'`.
 
-## 4. Check
+## 4. iOS (macOS only)
+
+```bash
+cd example-app && npm run build && npx cap add ios   # once (the ios/ platform is not committed yet)
+npx cap sync ios && npx cap open ios                  # run on an iPhone from Xcode
+```
+
+- Add `NSCameraUsageDescription` to `ios/App/App/Info.plist`.
+- VisionKit needs a camera: on the simulator `isScannerAvailable` gives `unsupported-device` (the fallback works,
+  with a gallery image).
+- Debug: Safari → Develop → the device → the WebView.
+
+## 5. Check
 
 - No console error; each step shows its timing; enhanced page has a white background and dark ink.
 - Check one OpenCV per ABI in the APK: `unzip -l app-debug.apk | grep libopencv`.

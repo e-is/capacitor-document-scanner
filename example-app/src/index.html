@@ -19,7 +19,7 @@
     <main>
       <!-- Availability and install -->
       <section class="card" id="section-availability">
-        <h2>Disponibilité du scanner Google</h2>
+        <h2>Disponibilité du scanner natif</h2>
         <div class="row">
           <button id="btn-check">Vérifier la disponibilité</button>
           <button id="btn-install">Installer le scanner</button>
@@ -33,9 +33,9 @@
 
       <!-- ML Kit scanner -->
       <section class="card" id="section-mlkit">
-        <h2>Scanner Google (ML Kit)</h2>
+        <h2>Scanner natif (Google ML Kit / Apple VisionKit)</h2>
         <div class="row">
-          <label>Mode
+          <label>Mode (Android)
             <select id="scan-mode">
               <option value="FULL">Complet (FULL)</option>
               <option value="BASE_WITH_FILTER">Base avec filtres</option>
@@ -43,7 +43,7 @@
             </select>
           </label>
           <label>Pages max <input id="scan-page-limit" type="number" min="1" max="100" value="5" /></label>
-          <label class="check"><input id="scan-gallery" type="checkbox" checked /> Import depuis la galerie</label>
+          <label class="check"><input id="scan-gallery" type="checkbox" checked /> Import depuis la galerie (Android)</label>
           <button id="btn-scan" class="primary">Scanner</button>
         </div>
         <p id="scan-status" class="status"></p>

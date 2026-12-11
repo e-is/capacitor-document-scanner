@@ -1,11 +1,12 @@
 # Web implementation
 
-On the web (and on iOS and Electron, where Capacitor uses the web implementation), only the **OpenCV fallback**
-is available: `detectPage`, `warpPage`, `enhancePage`, with OpenCV.js (WebAssembly). The Google ML Kit scanner
-is Android-only:
+On the web and Electron, only the **OpenCV fallback** is available: `detectPage`, `warpPage`, `enhancePage`, with
+OpenCV.js (WebAssembly). The native scanners are Android (ML Kit) and iOS (VisionKit) only:
 
 - `isScannerAvailable()` → `{ available: false, reason: 'unsupported-platform' }`;
 - `installScanner()` and `scanDocument()` reject with an "unavailable" error.
+
+On iOS, this web implementation runs the OpenCV methods in WKWebView (see "iOS" below).
 
 The algorithms follow [algorithm.md](algorithm.md) step by step, with the same constants as the Android code.
 
@@ -75,8 +76,17 @@ configureDocumentScannerWeb({
 });
 ```
 
-Call it before the first image call. A Content Security Policy needs `worker-src blob:` (worker) and
-`script-src` allowing the OpenCV.js URL and `'wasm-unsafe-eval'` (WebAssembly compilation).
+Call it before the first image call.
+
+### Content Security Policy
+
+- `connect-src blob:`: the methods read their input with `fetch`, and the images passed between the steps are
+  `blob:` URLs (without it, `warpPage`/`enhancePage` on a previous result fail with "Failed to fetch").
+- `worker-src blob:`: the worker is created from a `blob:` URL (without it, OpenCV.js runs on the main thread).
+- `script-src` allowing the OpenCV.js URL (the worker loads it with `importScripts`, then falls back to a `blob:`
+  copy) and `'wasm-unsafe-eval'` (or `'unsafe-eval'`) for the WebAssembly compilation.
+
+Check a policy with `CSP="<policy>" npm run test:browser` (`{origin}` = the test server).
 
 ## Build
 
@@ -95,21 +105,28 @@ Call it before the first image call. A Content Security Policy needs `worker-src
 
 ## iOS
 
-There is no native iOS code: the web implementation runs in WKWebView. Capacitor only loads a JS implementation on
-a native platform when it is registered **for that platform**, so `src/index.ts` registers it for `web` and `ios`
-(Electron, a custom platform, falls back to `web` by itself).
+The OpenCV methods run with this web implementation in WKWebView (the native part only has the VisionKit scanner,
+see [ios.md](ios.md)). Capacitor only loads a JS implementation on a native platform when it is registered **for
+that platform**, so `src/index.ts` registers it for `web` and `ios`; the methods listed by the native plugin
+(`isScannerAvailable`, `installScanner`, `scanDocument`) go to Swift, the others to this implementation.
+Electron, a custom platform, falls back to `web` by itself.
 
-- Inputs: `file://` URIs and absolute paths (e.g. the `uri`/`path` of a `@capacitor/camera` photo) are converted
-  with `Capacitor.convertFileSrc()` (`toFetchableUrl()` in `src/web.ts`); `capacitor://` and `blob:` URLs are read
-  as is. Outputs are `blob:` URLs, as on the web.
-- OpenCV.js is fetched by the main thread and given to the worker as a `blob:` URL: the worker never requests
-  `capacitor://` itself.
+- Inputs: `file://` URIs (a `@capacitor/camera` photo, a page of `scanDocument()`) are converted with
+  `Capacitor.convertFileSrc()` (`toFetchableUrl()` in `src/web.ts`); `capacitor://` and `blob:` URLs are read as
+  is. Outputs are `blob:` URLs, as on the web.
+- The worker loads OpenCV.js from its URL, else from a `blob:` copy fetched by the main thread (in case the app
+  scheme, `capacitor://`, is not served to workers).
 - The worker needs `createImageBitmap` and `OffscreenCanvas` 2D (Safari 16.4+); on older iOS its init fails and
   the client runs OpenCV.js on the main thread (slower UI, same results).
 - Serve `opencv.js` in the iOS app too (same web assets): unlike Android, iOS uses it.
 - Tested with Playwright WebKit (`BROWSER=webkit npm run test:browser`, both backends). If the installed Playwright
   expects another WebKit revision, pass an installed one: `WEBKIT_PATH=~/.cache/ms-playwright/webkit-<rev>/pw_run.sh`.
-  Not yet run on a real iPhone.
+
+## Electron
+
+Same code as the web (Chromium renderer). The app must serve `opencv.js` and allow `blob:` in `connect-src` and
+`worker-src` (see "Content Security Policy"). Checked in Chromium with the CSP of the SUMARiS Electron app; not yet
+run in an Electron build.
 
 ## Known limits
 

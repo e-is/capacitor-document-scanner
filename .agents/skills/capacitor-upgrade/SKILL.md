@@ -22,10 +22,13 @@ Do it only when the consuming app moves too: the plugin major version follows Ca
    - `android/build.gradle`: AGP `classpath`, default `compileSdk`/`minSdk`/`targetSdk`, Java version,
      androidx defaults (take the values of the generated reference plugin);
    - `android/gradle/wrapper/gradle-wrapper.properties`;
+   - iOS: `Package.swift` (`capacitor-swift-pm` `from: "<N+1>.0.0"`, `platforms: [.iOS(...)]`) and the podspec
+     `ios.deployment_target` (take the values of the generated reference plugin), then `npm run typecheck:ios`;
    - `example-app/package.json` (`^<N+1>.0.0`), then regenerate its platform: `rm -rf example-app/android`,
      `npm install`, `npx cap add android`, re-apply `appId`/`appName`, `opencvVersion` in `variables.gradle`,
      camera permission (compare with git history of `example-app/android`).
 5. Run the full definition of done (`common.md`): build, lint, `npm test`, `./gradlew clean build test`,
-   `connectedAndroidTest`, test app APK on an emulator, ML Kit path on a real device.
+   `connectedAndroidTest`, `npm run typecheck:ios` (+ `verify:ios` on macOS), test app APK on an emulator, ML Kit path
+   on a real device, VisionKit path on an iPhone.
 6. `CHANGELOG.md`: "BREAKING: requires Capacitor <N+1>". Merge request to `main`; release `<N+1>.0.0` (`release`).
 7. Update `AGENTS.md` / `common.md` / `branching` tables (current Capacitor version, branches).

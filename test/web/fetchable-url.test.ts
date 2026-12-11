@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { toFetchableUrl } from '../../src/web';
 
-const native = vi.hoisted(() => ({ value: false }));
+const platform = vi.hoisted(() => ({ value: 'web' }));
 
 vi.mock('@capacitor/core', () => ({
   Capacitor: {
-    isNativePlatform: () => native.value,
+    getPlatform: () => platform.value,
     convertFileSrc: (path: string) => `capacitor://localhost/_capacitor_file_${path.replace(/^file:\/\//, '')}`,
   },
   WebPlugin: class {},
@@ -14,19 +14,23 @@ vi.mock('@capacitor/core', () => ({
 
 describe('toFetchableUrl', () => {
   it('keeps web URLs', () => {
-    native.value = false;
+    platform.value = 'web';
     expect(toFetchableUrl('blob:http://localhost/1')).toBe('blob:http://localhost/1');
     expect(toFetchableUrl('/assets/page.jpg')).toBe('/assets/page.jpg');
   });
 
+  it('keeps file URIs on other platforms (Electron: read by the renderer)', () => {
+    platform.value = 'electron';
+    expect(toFetchableUrl('file:///tmp/photo.jpg')).toBe('file:///tmp/photo.jpg');
+  });
+
   it('serves native files through the Capacitor scheme (iOS)', () => {
-    native.value = true;
+    platform.value = 'ios';
     expect(toFetchableUrl('file:///var/mobile/tmp/photo.jpg')).toBe(
       'capacitor://localhost/_capacitor_file_/var/mobile/tmp/photo.jpg',
     );
-    expect(toFetchableUrl('/var/mobile/tmp/photo.jpg')).toBe(
-      'capacitor://localhost/_capacitor_file_/var/mobile/tmp/photo.jpg',
-    );
+    // A relative URL of the app is not a file path
+    expect(toFetchableUrl('/assets/page.jpg')).toBe('/assets/page.jpg');
     expect(toFetchableUrl('capacitor://localhost/_capacitor_file_/a.jpg')).toBe(
       'capacitor://localhost/_capacitor_file_/a.jpg',
     );

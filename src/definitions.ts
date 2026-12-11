@@ -11,12 +11,13 @@ export interface Point {
 }
 
 /**
- * Why the Google ML Kit document scanner cannot be used.
+ * Why the native document scanner (Google ML Kit on Android, VisionKit on iOS) cannot be used.
  *
- * - `unsupported-platform`: not Android (web, Electron, iOS).
- * - `play-services-missing`: Google Play services are missing or too old (e.g. Huawei devices).
- * - `module-not-installed`: the scanner module is not downloaded yet: call `installScanner()`.
- * - `unsupported-device`: the device cannot run the scanner (less than 1.7 GB of RAM).
+ * - `unsupported-platform`: web or Electron.
+ * - `play-services-missing` (Android): Google Play services are missing or too old (e.g. Huawei devices).
+ * - `module-not-installed` (Android): the scanner module is not downloaded yet: call `installScanner()`.
+ * - `unsupported-device`: the device cannot run the scanner (Android: less than 1.7 GB of RAM; iOS: no camera,
+ *   e.g. the simulator).
  *
  * @since 8.0.0
  */
@@ -38,7 +39,7 @@ export interface IsScannerAvailableResult {
 }
 
 /**
- * Install states of the Google ML Kit scanner module (same values as Google's `InstallStatusUpdate`).
+ * Install states of the Google ML Kit scanner module (Android) (same values as Google's `InstallStatusUpdate`).
  *
  * @since 8.0.0
  */
@@ -65,6 +66,8 @@ export interface ScannerInstallProgressEvent {
 }
 
 /**
+ * Android only (VisionKit on iOS always offers crop and filters).
+ *
  * - `BASE`: crop, rotate, reorder pages.
  * - `BASE_WITH_FILTER`: `BASE` + image filters (grayscale, auto enhancement).
  * - `FULL`: `BASE_WITH_FILTER` + ML image cleaning (stains, fingers). Receives Google's future features.
@@ -78,13 +81,13 @@ export type ScannerMode = 'BASE' | 'BASE_WITH_FILTER' | 'FULL';
  */
 export interface ScanDocumentOptions {
   /**
-   * Allow importing pages from the photo gallery.
+   * Allow importing pages from the photo gallery (Android only).
    *
    * @default false
    */
   galleryImportAllowed?: boolean;
   /**
-   * Maximum number of pages.
+   * Maximum number of pages. On iOS, VisionKit has no such option: the pages beyond the limit are dropped.
    *
    * @default 10
    */
@@ -104,7 +107,8 @@ export interface ScanDocumentOptions {
  */
 export interface ScanDocumentResult {
   /**
-   * URIs of the scanned pages (JPEG), in page order. Set when `resultFormats` includes `JPEG`.
+   * `file://` URIs of the scanned pages (JPEG, in the app cache directory), in page order.
+   * Set when `resultFormats` includes `JPEG`.
    */
   pages?: string[];
   /**
@@ -120,7 +124,7 @@ export interface DetectPageOptions {
   /**
    * The image to analyse.
    * Android: `file://` or `content://` URI, or absolute file path.
-   * iOS: `file://` URI or absolute file path (served through `Capacitor.convertFileSrc()`), or any web URL.
+   * iOS: `file://` URI (read through `Capacitor.convertFileSrc()`), `capacitor://` or `blob:` URL.
    * Web: `blob:`, `data:` or `http(s):` URL.
    */
   uri: string;
@@ -256,30 +260,33 @@ export interface EnhancePageResult extends ImageResult {
 }
 
 /**
- * Scan paper documents: the Google ML Kit document scanner when available (Android with Google Play services),
- * and an OpenCV fallback (`detectPage`, `warpPage`, `enhancePage`) on Android (native) and on the web (WebAssembly).
+ * Scan paper documents with the native document scanner of the platform (Google ML Kit on Android with Google Play
+ * services, VisionKit on iOS), and an OpenCV fallback (`detectPage`, `warpPage`, `enhancePage`) on every platform:
+ * native OpenCV on Android, OpenCV.js (WebAssembly) on iOS, the web and Electron.
  *
  * @since 8.0.0
  */
 export interface DocumentScannerPlugin {
   /**
-   * Check whether the Google ML Kit document scanner can be used now.
-   * Always `{ available: false, reason: 'unsupported-platform' }` on the web.
+   * Check whether the native document scanner can be used now: Google ML Kit on Android, VisionKit on iOS.
+   * Always `{ available: false, reason: 'unsupported-platform' }` on the web and Electron.
    *
    * @since 8.0.0
    */
   isScannerAvailable(): Promise<IsScannerAvailableResult>;
 
   /**
-   * Start downloading the Google ML Kit scanner module (Android only).
-   * Progress is notified by the `scannerInstallProgress` event; the promise resolves when the install is completed.
+   * Android: download the Google ML Kit scanner module. Progress is notified by the `scannerInstallProgress` event;
+   * the promise resolves when the install is completed.
+   * iOS: resolves at once (VisionKit is part of the system). Web: rejects (unavailable).
    *
    * @since 8.0.0
    */
   installScanner(): Promise<void>;
 
   /**
-   * Open the Google ML Kit document scanner (Android only).
+   * Open the native document scanner: Google ML Kit on Android, VisionKit (`VNDocumentCameraViewController`) on
+   * iOS. Rejects with code `CANCELED` when the user closes it. Web: rejects (unavailable).
    *
    * On Android, the system may destroy the app while the scanner is open: the promise then never resolves,
    * and the result is delivered by the `appRestoredResult` event of `@capacitor/app`

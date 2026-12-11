@@ -3,7 +3,8 @@
  * as a string in the plugin (src/web/worker-source.ts), so the app has nothing but opencv.js to serve.
  *
  * Protocol (main thread -> worker):
- *   { id, type: 'init', opencvUrl }                   load OpenCV.js (importScripts), reply { id, result: true }
+ *   { id, type: 'init', opencvUrls }                  load OpenCV.js (importScripts of the first URL that works),
+ *                                                     reply { id, result: true }
  *   { id, type: 'run', request: OperationRequest }    reply { id, result } or { id, error }
  */
 import type { OpenCV } from './cv';
@@ -21,14 +22,23 @@ interface WorkerScope {
 const scope = self as unknown as WorkerScope;
 let ready: Promise<{ cv: OpenCV }> | undefined;
 
-function load(opencvUrl: string): Promise<{ cv: OpenCV }> {
+function load(opencvUrls: string[]): Promise<{ cv: OpenCV }> {
   if (!ready) {
     ready = Promise.resolve().then(() => {
       checkWorkerSupport();
       // OpenCV.js UMD wrapper: in a worker, it sets `self.cv`
-      scope.importScripts(opencvUrl);
-      return whenOpenCVReady(scope.cv);
+      const errors: string[] = [];
+      for (const url of opencvUrls) {
+        try {
+          scope.importScripts(url);
+          return whenOpenCVReady(scope.cv);
+        } catch (e) {
+          errors.push(`${url.slice(0, 80)}: ${e instanceof Error ? e.message : String(e)}`);
+        }
+      }
+      throw new Error(`Cannot load OpenCV.js in the worker (${errors.join('; ')})`);
     });
+    ready.catch(() => (ready = undefined));
   }
   return ready;
 }
@@ -49,7 +59,7 @@ scope.onmessage = async (event: MessageEvent) => {
   const { id, type } = event.data ?? {};
   try {
     if (type === 'init') {
-      await load(event.data.opencvUrl);
+      await load(event.data.opencvUrls);
       scope.postMessage({ id, result: true });
     } else if (type === 'run') {
       if (!ready) throw new Error('OpenCV.js not initialized');

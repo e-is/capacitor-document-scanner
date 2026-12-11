@@ -18,10 +18,10 @@ const INSTALL_STATES = {
 };
 
 const REASONS = {
-  'unsupported-platform': 'plateforme non prise en charge (web / iOS)',
+  'unsupported-platform': 'plateforme non prise en charge (web / Electron)',
   'play-services-missing': 'services Google Play absents ou trop anciens',
   'module-not-installed': 'module non installé (utilisez « Installer le scanner »)',
-  'unsupported-device': 'appareil non pris en charge (émulateur ou mémoire insuffisante)',
+  'unsupported-device': 'appareil non pris en charge (mémoire insuffisante, ou pas de caméra : simulateur iOS)',
 };
 
 /** Current source image and corners (pixels of the oriented image). */
@@ -134,7 +134,7 @@ DocumentScanner.addListener('scannerInstallProgress', (event) => {
 
 async function scan() {
   setStatus($('scan-status'), 'Scan en cours…');
-  const res = await timed('Scanner ML Kit', () =>
+  const res = await timed('Scanner natif', () =>
     DocumentScanner.scanDocument({
       scannerMode: $('scan-mode').value,
       pageLimit: Number($('scan-page-limit').value) || undefined,

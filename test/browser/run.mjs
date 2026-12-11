@@ -34,7 +34,11 @@ const server = http.createServer((req, res) => {
     res.writeHead(404).end();
     return;
   }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
+  const headers = { 'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream' };
+  // CSP=<policy>: check the plugin under an app Content Security Policy ('{origin}' = this server)
+  if (process.env.CSP && file.endsWith('.html'))
+    headers['Content-Security-Policy'] = process.env.CSP.replaceAll('{origin}', base);
+  res.writeHead(200, headers);
   fs.createReadStream(file).pipe(res);
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

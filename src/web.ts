@@ -76,11 +76,12 @@ async function fetchImage(uri: string | undefined): Promise<Blob> {
 }
 
 /**
- * On iOS (web implementation in WKWebView), native files (`file://` URIs or absolute paths, e.g. the `path` of a
- * `@capacitor/camera` photo) are not readable by `fetch`: serve them through the Capacitor scheme.
+ * On iOS (OpenCV methods run by this web implementation in WKWebView), native files (`file://` URIs, e.g. a
+ * `@capacitor/camera` photo or a page of `scanDocument()`) are not readable by `fetch`: serve them through the
+ * Capacitor scheme. Other URLs (`capacitor://`, `blob:`, `data:`, relative...) are read as is.
  */
 export function toFetchableUrl(uri: string): string {
-  if (Capacitor.isNativePlatform() && (uri.startsWith('file://') || uri.startsWith('/'))) {
+  if (Capacitor.getPlatform() === 'ios' && uri.startsWith('file://')) {
     return Capacitor.convertFileSrc(uri);
   }
   return uri;

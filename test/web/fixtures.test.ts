@@ -13,7 +13,7 @@ import {
   warpSize,
 } from '../../src/web/algorithms';
 import type { Pt } from '../../src/web/algorithms';
-import type { OpenCV } from '../../src/web/opencv';
+import type { OpenCV } from '../../src/web/cv';
 
 import { loadOpenCV, meanOf, readGroundTruth, readImage } from './helpers';
 

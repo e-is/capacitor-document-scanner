@@ -7,4 +7,6 @@ const DocumentScanner = registerPlugin<DocumentScannerPlugin>('DocumentScanner',
 });
 
 export * from './definitions';
+export { configureDocumentScannerWeb } from './web/config';
+export type { DocumentScannerWebConfig } from './web/config';
 export { DocumentScanner };

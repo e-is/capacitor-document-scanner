@@ -10,8 +10,8 @@ import jpeg from 'jpeg-js';
 import { PNG } from 'pngjs';
 
 import { rgbaToBgr } from '../../src/web/algorithms';
-import type { Mat, OpenCV } from '../../src/web/opencv';
-import { whenOpenCVReady } from '../../src/web/opencv';
+import type { Mat, OpenCV } from '../../src/web/cv';
+import { whenOpenCVReady } from '../../src/web/cv';
 
 export const ROOT = path.resolve(__dirname, '../..');
 export const FIXTURES_DIR = path.join(ROOT, 'test/fixtures');

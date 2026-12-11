@@ -10,7 +10,8 @@
     "android/src/main/",
     "android/build.gradle",
     "android/proguard-rules.pro",
-    "dist/"
+    "dist/",
+    "wasm/"
   ],
   "author": "SUMARiS team",
   "license": "Apache-2.0",
@@ -39,7 +40,7 @@
     "eslint": "eslint .",
     "prettier": "prettier \"**/*.{css,html,ts,js,java}\" --plugin=prettier-plugin-java",
     "docgen": "docgen --api DocumentScannerPlugin --output-readme README.md --output-json dist/docs.json",
-    "build": "npm run clean && npm run docgen && tsc && rollup -c rollup.config.mjs",
+    "build": "npm run clean && npm run docgen && tsc && node scripts/build-worker.mjs && rollup -c rollup.config.mjs",
     "clean": "rimraf ./dist",
     "watch": "tsc --watch",
     "prepublishOnly": "npm run build",

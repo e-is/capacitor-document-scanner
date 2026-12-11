@@ -5,7 +5,7 @@
  * Android implementation). It has no DOM dependency: it runs in the Web Worker, on the main thread and in the
  * Node tests. Every `Mat` created here is released (`delete()`) before returning, except the returned ones.
  */
-import type { Mat, OpenCV } from './opencv';
+import type { Mat, OpenCV } from './cv';
 
 export interface Pt {
   x: number;
@@ -312,7 +312,7 @@ export function warpPageMat(
 ): Mat {
   if (!corners || corners.length !== 4) throw new Error('corners: 4 points expected (TL, TR, BR, BL)');
   const { width: w, height: h } = warpSize(corners, paperFormat, maxSize);
-  const srcPts = cv.matFromArray(4, 1, cv.CV_32FC2, corners.flatMap((p) => [p.x, p.y]));
+  const srcPts = cv.matFromArray(4, 1, cv.CV_32FC2, corners.reduce<number[]>((a, p) => a.concat(p.x, p.y), []));
   const dstPts = cv.matFromArray(4, 1, cv.CV_32FC2, [0, 0, w - 1, 0, w - 1, h - 1, 0, h - 1]);
   const matrix = cv.getPerspectiveTransform(srcPts, dstPts);
   const dst = new cv.Mat();

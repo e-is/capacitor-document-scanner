@@ -11,9 +11,12 @@ import type {
   ScanDocumentResult,
   WarpPageOptions,
 } from './definitions';
+import { getBackend } from './web/client';
+import type { ImageBlobResult } from './web/engine';
 
 /**
- * Web implementation: the Google ML Kit scanner is not available, the OpenCV fallback runs with OpenCV.js.
+ * Web implementation: the Google ML Kit scanner is not available, the OpenCV fallback runs with OpenCV.js
+ * (WebAssembly), in a Web Worker when possible. See docs/web.md.
  */
 export class DocumentScannerWeb extends WebPlugin implements DocumentScannerPlugin {
   async isScannerAvailable(): Promise<IsScannerAvailableResult> {
@@ -28,15 +31,50 @@ export class DocumentScannerWeb extends WebPlugin implements DocumentScannerPlug
     throw this.unavailable('The Google ML Kit document scanner is only available on Android.');
   }
 
-  async detectPage(_options: DetectPageOptions): Promise<DetectPageResult> {
-    throw this.unimplemented('Not implemented yet.');
+  async detectPage(options: DetectPageOptions): Promise<DetectPageResult> {
+    const blob = await fetchImage(options?.uri);
+    const backend = await getBackend();
+    return (await backend.run({ op: 'detectPage', blob })) as DetectPageResult;
   }
 
-  async warpPage(_options: WarpPageOptions): Promise<ImageResult> {
-    throw this.unimplemented('Not implemented yet.');
+  async warpPage(options: WarpPageOptions): Promise<ImageResult> {
+    if (!options?.corners || options.corners.length !== 4) {
+      throw new Error('corners: 4 points expected (top-left, top-right, bottom-right, bottom-left)');
+    }
+    const blob = await fetchImage(options.uri);
+    const backend = await getBackend();
+    const result = (await backend.run({
+      op: 'warpPage',
+      blob,
+      params: {
+        corners: options.corners.map((p) => ({ x: p.x, y: p.y })),
+        paperFormat: options.paperFormat,
+        maxSize: options.maxSize,
+        quality: options.quality,
+      },
+    })) as ImageBlobResult;
+    return toImageResult(result);
   }
 
-  async enhancePage(_options: EnhancePageOptions): Promise<EnhancePageResult> {
-    throw this.unimplemented('Not implemented yet.');
+  async enhancePage(options: EnhancePageOptions): Promise<EnhancePageResult> {
+    const blob = await fetchImage(options?.uri);
+    const backend = await getBackend();
+    const result = (await backend.run({
+      op: 'enhancePage',
+      blob,
+      params: { quality: options.quality, blurThreshold: options.blurThreshold, minLongSide: options.minLongSide },
+    })) as EnhancePageResult & ImageBlobResult;
+    return { ...toImageResult(result), quality: result.quality };
   }
+}
+
+async function fetchImage(uri: string | undefined): Promise<Blob> {
+  if (!uri) throw new Error('uri is required');
+  const response = await fetch(uri);
+  if (!response.ok) throw new Error(`Cannot read the image ${uri}: HTTP ${response.status}`);
+  return response.blob();
+}
+
+function toImageResult(result: ImageBlobResult): ImageResult {
+  return { uri: URL.createObjectURL(result.blob), width: result.width, height: result.height };
 }

@@ -76,3 +76,6 @@ captures
 # Generated build/test assets
 scripts/opencv-js/.work
 example-app/.public
+
+# Local settings and secrets (e.g. .local/env.sh: NPM_TOKEN, GITHUB_TOKEN)
+.local/

@@ -49,3 +49,18 @@ See [docs/web.md](../../docs/web.md) for the files, the worker and how apps serv
   `scripts/fixtures/update-warp.mjs` recomputes the expected warp sizes.
 - Wikimedia's API returns 429 when hammered: space the requests.
 - Known limit: bright paper on a bright background is often not detected (see docs/web.md, "Known limits").
+
+### Platform routing (Capacitor 8)
+
+- `registerPlugin` uses a JS implementation on a native platform only if one is registered for that platform key
+  (hence `ios: loadWeb`); methods declared in the native plugin go to native, the others to the JS implementation.
+- Custom platforms (Electron) fall back to `web`, and `Capacitor.isNativePlatform()` is **true** on Electron
+  (`getPlatform() !== 'web'`): test `getPlatform()`, never `isNativePlatform()`, to choose a path.
+- Convert only `file://` URIs on iOS (`convertFileSrc`); app-relative paths (`/assets/x.jpg`) stay as they are.
+
+### CSP (Electron, strict apps)
+
+The fallback needs `connect-src blob:` (fetch of `blob:` inputs), `worker-src blob:`, the OpenCV.js URL in
+`script-src` and wasm compilation (`'wasm-unsafe-eval'`). The worker tries `importScripts(<url>)` first, then a
+`blob:` copy (blocked by most `script-src`). Check a policy with `CSP="<policy>" npm run test:browser` (`{origin}`
+placeholder). WebKit: `BROWSER=webkit WEBKIT_PATH=<installed revision>` when Playwright wants a missing one.

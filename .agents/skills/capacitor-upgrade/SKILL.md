@@ -7,8 +7,8 @@ description: "Move the plugin to a new Capacitor major version (e.g. 8 → 9): m
 
 Do it only when the consuming app moves too: the plugin major version follows Capacitor (`branching` skill).
 
-1. **Maintenance branch**: from an up-to-date `main`, create `capacitor-<N>` and push it
-   (`git switch -c capacitor-<N> main`). It keeps the `<N>.x.y` line alive.
+1. **Maintenance branch**: from an up-to-date `main`, create and push `v<N>.x`
+   (`git push origin main:v<N>.x`). It keeps the `<N>.x.y` line alive (npm dist-tag `cap<N>`).
 2. Branch `chore/capacitor-<N+1>` from `main`.
 3. Read the official guide `https://capacitorjs.com/docs/updating/<N+1>-0` and the **plugin** guide
    `https://capacitorjs.com/docs/updating/plugins/<N+1>-0` (Gradle, AGP, Java, `compileSdk`/`minSdk`, removed APIs).
@@ -30,5 +30,6 @@ Do it only when the consuming app moves too: the plugin major version follows Ca
 5. Run the full definition of done (`common.md`): build, lint, `npm test`, `./gradlew clean build test`,
    `connectedAndroidTest`, `npm run typecheck:ios` (+ `verify:ios` on macOS), test app APK on an emulator, ML Kit path
    on a real device, VisionKit path on an iPhone.
-6. `CHANGELOG.md`: "BREAKING: requires Capacitor <N+1>". Merge request to `main`; release `<N+1>.0.0` (`release`).
-7. Update `AGENTS.md` / `common.md` / `branching` tables (current Capacitor version, branches).
+6. `CHANGELOG.md`: "BREAKING: requires Capacitor <N+1>". Pull request to `main`; release `<N+1>.0.0` (`release`).
+7. Update the README "Supported Capacitor versions" table (version, dist-tag, requirements: JDK, minSdk,
+   compileSdk, iOS), and the `AGENTS.md` / `common.md` / `branching` tables (current Capacitor version, branches).

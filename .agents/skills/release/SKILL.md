@@ -1,21 +1,47 @@
 ---
 name: release
-description: "Release the plugin: version bump (major = Capacitor), CHANGELOG, tag v<version>, npm publication of @sumaris-net/capacitor-document-scanner. Use when asked to release or publish the plugin."
+description: "Release the plugin with scripts/release.sh: version (major = Capacitor), CHANGELOG, checks, npm publication of @sumaris-net/capacitor-document-scanner (dist-tags cap<N> and latest), git tag x.y.z, GitHub release. Use when asked to release or publish the plugin."
 ---
 
 # Release
 
-Always ask the user before tagging, pushing or publishing.
+Always ask the user before tagging, pushing or publishing (public npm package, public GitHub repository).
 
-1. On the release branch (`main` or `capacitor-<N>`, see `branching`), up to date, clean working tree.
-2. Definition of done (`common.md`) fully green: `npm run lint`, `npm run build`, `npm test`,
-   `cd android && ./gradlew clean build test` (JDK 21), and on an emulator `./gradlew connectedAndroidTest`.
-3. Version (semver, major = Capacitor major): `npm version <x.y.z> --no-git-tag-version`.
-4. `CHANGELOG.md`: move "Unreleased" to `## <x.y.z> (<YYYY-MM-DD>)`; mention upstream ML Kit sync and OpenCV
-   version changes explicitly.
-5. Check the package content: `npm pack --dry-run` must list `dist/`, `android/src/main/`, `android/build.gradle`,
-   `wasm/opencv.js`, `LICENSE`, `NOTICE`, `README.md` — and nothing from `test/` or `example-app/`.
-6. Commit `chore(release): <x.y.z>`, tag `v<x.y.z>`, push branch and tag (after the user's OK).
-7. Publish (after the user's OK): `npm publish --access public` (scope `@sumaris-net`, same npm account as
-   `@sumaris-net/ngx-components`).
-8. In the SUMARiS app: bump the dependency, `npx cap sync android`, check `opencvVersion` is still aligned.
+## Before
+
+1. On the release branch (`main`, or `v<N>.x` for an older major, see `branching`), up to date with `origin`,
+   clean working tree.
+2. Definition of done (`common.md`) green, including what the script cannot run: `cd android && ./gradlew clean build
+   test` (JDK 21) and `connectedAndroidTest` on an emulator, `npm run typecheck:ios` (and `npm run verify:ios` on
+   macOS), `npm run test:browser` (also `BROWSER=webkit`).
+3. `CHANGELOG.md`: move "Unreleased" to `## <x.y.z> (<YYYY-MM-DD>)` (mention ML Kit upstream syncs and OpenCV
+   changes). The version in `package.json` may also be set by hand: the script accepts it.
+4. Public content check (see `common.md`, "Public repository"): no personal data in new images or docs.
+
+## Run
+
+```bash
+scripts/release.sh <x.y.z> ["<description>"] --dry-run   # build, lint, tests, package check, npm publish --dry-run
+scripts/release.sh <x.y.z> ["<description>"]             # for real (asks for confirmation; -y to skip)
+```
+
+Secrets in `.local/env.sh` (git-ignored, never committed): `NPM_TOKEN` (or `npm login`), `GITHUB_TOKEN` (GitHub
+release; skipped when missing). Needs `jq` for the GitHub release.
+
+What it does (adapted from e-is/capacitor-bluetooth-serial):
+
+- refuses: a wrong branch for the major, a `v<N>.x` branch not yet at major N, a major change on `main` without the
+  `v<previous>.x` branch, uncommitted changes, a branch behind `origin`, an existing tag or npm version;
+- `npm version` (keeps `package-lock.json` in sync), `npm ci`, build, lint, tests, **package content check** (native
+  code, `wasm/opencv.js`, podspec, `Package.swift`, docs; nothing from `test/` nor `example-app/`);
+- `npm publish --access public --tag cap<N>` (pre-releases `x.y.z-alphaN|betaN|rcN`: tag `alpha|beta|rc`), plus the
+  `latest` dist-tag when it is the highest version;
+- commit `Release <x.y.z>` (only the release files, never `git commit -a`), annotated tag `x.y.z`, **atomic push**
+  of the branch and the tag;
+- GitHub release (generated notes, pre-release flag, `make_latest`);
+- on a maintenance branch, prints the merge-forward command.
+
+## After
+
+- In the SUMARiS app: bump the dependency (`^<x.y.z>`), `npx cap sync`, check `opencvVersion` is still aligned
+  (see the `app-integration` skill).

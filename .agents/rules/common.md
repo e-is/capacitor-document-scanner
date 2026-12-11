@@ -41,6 +41,17 @@ NOTICE                    third-party attributions (Capawesome, OpenCV, ML Kit)
 - Never binarize a page: the forms contain pencil, colours, highlights and faint ticks that must survive.
 - Derived files from Capawesome keep their Apache-2.0 header (see `NOTICE`).
 
+### Public repository
+
+GitHub `e-is/capacitor-document-scanner` and the npm package are **public**:
+
+- Images (fixtures, docs, screenshots): open licence only, credited in `test/fixtures/ATTRIBUTIONS.md`, and **no
+  personal data** even when the source document is public (faces, names, birth dates, identifiers, filled-in
+  personal fields); EXIF without GPS, owner or serial number. Never a real field form (ObsMer, ObsVentes...). A
+  photo of an official notice listing candidates was removed for this reason.
+- No secrets: tokens go in the git-ignored `.local/env.sh`.
+- History is public once pushed: check new commits before the push (`git log -p`, images viewed one by one).
+
 ### Definition of done
 
 1. `npm run build` and `npm run lint` pass.

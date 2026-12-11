@@ -29,6 +29,17 @@ Capacitor 8 plugin to scan paper documents (e.g. field forms filled in by hand),
 The OpenCV algorithms are specified once ([docs/algorithm.md](docs/algorithm.md)) and checked on shared test
 images by the Android and web test suites (same corners within 3 px).
 
+## Supported Capacitor versions
+
+The plugin major version follows the Capacitor major version:
+
+| Capacitor | Plugin | Install | Requirements | Branch |
+|-----------|--------|---------|--------------|--------|
+| 8 | 8.x | `npm install @sumaris-net/capacitor-document-scanner@cap8` | Android: JDK 21, `minSdkVersion` 24, `compileSdkVersion` 36; iOS 15 | `main` |
+
+Older majors, when they exist, are maintained on their own branch (`v<major>.x`); fixes are made on the oldest
+supported branch, then merged forward.
+
 ## Install
 
 ```bash

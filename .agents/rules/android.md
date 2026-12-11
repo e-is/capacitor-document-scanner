@@ -52,3 +52,14 @@ See [docs/android.md](../../docs/android.md) for the classes. Package `net.sumar
 - No `CAMERA` permission: `@capacitor/camera` 8 does not need it, and declaring it without requesting it breaks the
   capture intent.
 - Build order: root `npm run build` (the app imports the plugin `dist/`), then the app build, `npx cap sync android`.
+
+### Packaging pitfalls
+
+- OpenCV.js is web-only: apps exclude it with `aaptOptions.ignoreAssetsPattern` (`:!<dir>document-scanner`,
+  `!` prefix = silent). An incremental `assembleDebug` keeps the old APK size (zipflinger leaves a gap): check the
+  content with `unzip -l`, not the size, or build `clean`.
+- AGP 9 rejects `proguard-android.txt`: always `getDefaultProguardFile('proguard-android-optimize.txt')` (fixed the
+  same way in e-is/capacitor-bluetooth-serial).
+- Gradle needs `ANDROID_HOME=$HOME/Android/Sdk` and JDK 21. Emulator for instrumented tests:
+  `emulator -avd Medium_Tablet_Android_16 -no-window -port 5600`, then `ANDROID_SERIAL=emulator-5600`; the parity
+  test logs `FixturesParityTest: <n> fixtures, <f> failures` in logcat.

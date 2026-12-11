@@ -17,7 +17,7 @@ The upstream version it is based on is written in [`docs/upstream-mlkit.md`](../
 
 ## Procedure
 
-Branch `upstream/mlkit-<new version>` from `main` (or from `capacitor-<N>` for a maintenance line: pick the
+Branch `upstream/mlkit-<new version>` from `main` (or from `v<N>.x` for a maintenance line: pick the
 newest upstream version **of the same Capacitor major**).
 
 1. **What is new**: base version `B` from docs/upstream-mlkit.md; list newer versions:
@@ -50,4 +50,4 @@ newest upstream version **of the same Capacitor major**).
 7. Test: `./gradlew clean build test`; the ML Kit path **only works on a real device with Google Play services**
    (not on emulators): test `scanDocument`, cancel, multi-page, `installScanner` (clear Play services data or use a
    device without the module) and the `appRestoredResult` path (Developer options → "Don't keep activities").
-8. `CHANGELOG.md` entry "ML Kit: synced with Capawesome <T> (…)". Merge request, then `release`.
+8. `CHANGELOG.md` entry "ML Kit: synced with Capawesome <T> (…)". Pull request, then `release`.

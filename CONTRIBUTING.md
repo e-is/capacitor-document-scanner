@@ -1,52 +1,39 @@
 # Contributing
 
-This guide provides instructions for contributing to this Capacitor plugin.
+Issues and pull requests: <https://github.com/e-is/capacitor-document-scanner>. Agents (and humans) also read
+[AGENTS.md](AGENTS.md) and its rules and skills in [`.agents/`](.agents).
 
-## Developing
+## Setup
 
-### Local Setup
-
-1. Fork and clone the repo.
-1. Install the dependencies.
-
-    ```shell
-    npm install
-    ```
-
-1. Install SwiftLint if you're on macOS.
-
-    ```shell
-    brew install swiftlint
-    ```
-
-### Scripts
-
-#### `npm run build`
-
-Build the plugin web assets and generate plugin API documentation using [`@capacitor/docgen`](https://github.com/ionic-team/capacitor-docgen).
-
-It will compile the TypeScript code from `src/` into ESM JavaScript in `dist/esm/`. These files are used in apps with bundlers when your plugin is imported.
-
-Then, Rollup will bundle the code into a single file at `dist/plugin.js`. This file is used in apps without bundlers by including it as a script in `index.html`.
-
-#### `npm run verify`
-
-Build and validate the web and native projects.
-
-This is useful to run in CI to verify that the plugin builds for all platforms.
-
-#### `npm run lint` / `npm run fmt`
-
-Check formatting and code quality, autoformat/autofix if possible.
-
-This template is integrated with ESLint, Prettier, and SwiftLint. Using these tools is completely optional, but the [Capacitor Community](https://github.com/capacitor-community/) strives to have consistent code style and structure for easier cooperation.
-
-## Publishing
-
-There is a `prepublishOnly` hook in `package.json` which prepares the plugin before publishing, so all you need to do is run:
+Node 24, JDK 21 and the Android SDK (Android), Xcode (iOS, macOS only), podman or docker (OpenCV.js build, Swift
+type-check on Linux).
 
 ```shell
-npm publish
+npm install
 ```
 
-> **Note**: The [`files`](https://docs.npmjs.com/cli/v7/configuring-npm/package-json#files) array in `package.json` specifies which files get published. If you rename files/directories or add files elsewhere, you may need to update it.
+## Scripts
+
+| Script | What it does |
+|--------|--------------|
+| `npm run build` | docgen (README API section), `tsc`, worker bundle, rollup (`dist/`) |
+| `npm run lint` / `npm run fmt` | ESLint + Prettier (TypeScript, Java) |
+| `npm test` | vitest on Node: the OpenCV.js algorithms on all the shared fixtures (`test/fixtures/`) |
+| `npm run test:browser` | Playwright: the web implementation in a browser, worker and main thread. `BROWSER=webkit` (Safari engine, iOS), `CSP="<policy>"` (Content Security Policy check) |
+| `npm run verify:android` | `./gradlew clean build test` (JVM tests); instrumented tests: `cd android && ./gradlew connectedAndroidTest` on an emulator |
+| `npm run typecheck:ios` | Swift type-check on Linux (Swift container, stubs of the Apple frameworks) |
+| `npm run verify:ios` | `xcodebuild` of the Swift package (macOS) |
+| `npm run fixtures:synthetic` | regenerate the synthetic test images |
+| `npm run release` | `scripts/release.sh <x.y.z>`: see the `release` skill |
+
+## Branches and versions
+
+The plugin major version is the Capacitor major version. `main` is the newest Capacitor major; `v<N>.x` keep the
+older ones; fixes go into the oldest branch that needs them, then are merged forward. Tags are the bare version
+(`8.1.0`). See [`.agents/skills/branching`](.agents/skills/branching/SKILL.md).
+
+## Before a pull request
+
+- The definition of done of [`.agents/rules/common.md`](.agents/rules/common.md).
+- The repository is **public**: no personal data in images (faces, names, identifiers, GPS EXIF), even from a
+  public document; no real field forms; no secrets (they go in the git-ignored `.local/env.sh`).

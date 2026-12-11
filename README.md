@@ -22,6 +22,19 @@ Sync native files
 npx cap sync
 ```
 
+## Web, iOS and Electron
+
+The OpenCV fallback (`detectPage`, `warpPage`, `enhancePage`) runs with a reduced OpenCV.js build shipped in
+`wasm/opencv.js`. Copy it into your app assets, at `assets/document-scanner/opencv.js` by default. For Angular
+(`angular.json`, build `assets`):
+
+```json
+{ "glob": "opencv.js", "input": "node_modules/@sumaris-net/capacitor-document-scanner/wasm", "output": "assets/document-scanner" }
+```
+
+Another URL can be set with `configureDocumentScannerWeb({ opencvUrl })`. See [docs/web.md](docs/web.md) (worker,
+Vite, Content Security Policy, known limits). The ML Kit scanner is Android-only.
+
 ## API
 
 <docgen-index>

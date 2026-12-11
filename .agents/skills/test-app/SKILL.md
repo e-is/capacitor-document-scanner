@@ -48,8 +48,9 @@ npx cap sync ios && npx cap open ios                  # run on an iPhone from Xc
 ```
 
 - Add `NSCameraUsageDescription` to `ios/App/App/Info.plist`.
-- VisionKit needs a camera: on the simulator `isScannerAvailable` gives `unsupported-device` (the fallback works,
-  with a gallery image).
+- VisionKit needs a camera: on the simulator `isScannerAvailable` gives `{ available: true }` and the scanner
+  opens, but it has no camera: it cannot capture, and may close by itself after a few seconds (AVFoundation error
+  -11800, `scanDocument` rejects). Cancel and `BUSY` can be tested. The fallback works, with a gallery image.
 - Debug: Safari → Develop → the device → the WebView.
 
 ## 5. Check

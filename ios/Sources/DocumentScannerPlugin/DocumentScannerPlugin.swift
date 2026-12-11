@@ -39,7 +39,7 @@ public class DocumentScannerPlugin: CAPPlugin, CAPBridgedPlugin, VNDocumentCamer
         if VNDocumentCameraViewController.isSupported {
             call.resolve(["available": true])
         } else {
-            // e.g. the iOS simulator (no camera)
+            // no camera (note: the iOS simulator reports the scanner as supported, without a camera)
             call.resolve(["available": false, "reason": "unsupported-device"])
         }
     }

@@ -16,8 +16,10 @@ export interface Point {
  * - `unsupported-platform`: web or Electron.
  * - `play-services-missing` (Android): Google Play services are missing or too old (e.g. Huawei devices).
  * - `module-not-installed` (Android): the scanner module is not downloaded yet: call `installScanner()`.
- * - `unsupported-device`: the device cannot run the scanner (Android: less than 1.7 GB of RAM; iOS: no camera,
- *   e.g. the simulator).
+ * - `unsupported-device`: the device cannot run the scanner (Android: less than 1.7 GB of RAM; iOS: VisionKit
+ *   reports the document camera as unsupported). The iOS simulator reports the scanner as available, but it
+ *   has no camera: the scanner opens but cannot capture (scanDocument() may also reject with an AVFoundation
+ *   error after a few seconds).
  *
  * @since 8.0.0
  */

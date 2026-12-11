@@ -1,6 +1,6 @@
 {
   "name": "@e-is/capacitor-document-scanner",
-  "version": "8.0.0",
+  "version": "8.0.1",
   "description": "Capacitor plugin to scan paper documents: Google ML Kit (Android) and VisionKit (iOS) document scanners, with an OpenCV fallback (native Android and WebAssembly)",
   "main": "dist/plugin.cjs.js",
   "module": "dist/esm/index.js",

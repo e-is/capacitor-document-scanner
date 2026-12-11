@@ -6,6 +6,9 @@ ext {
     androidxExifInterfaceVersion = rootProject.hasProperty('androidxExifInterfaceVersion') ? rootProject.ext.androidxExifInterfaceVersion : '1.4.1'
     // Google ML Kit document scanner (Play services), see docs/upstream-mlkit.md
     mlkitDocumentScannerVersion = rootProject.hasProperty('mlkitDocumentScannerVersion') ? rootProject.ext.mlkitDocumentScannerVersion : '16.0.0'
+    // GoogleApiAvailability and ModuleInstallClient (already a transitive dependency of the ML Kit scanner)
+    playServicesBaseVersion = rootProject.hasProperty('playServicesBaseVersion') ? rootProject.ext.playServicesBaseVersion : '18.5.0'
+    androidxTestRunnerVersion = rootProject.hasProperty('androidxTestRunnerVersion') ? rootProject.ext.androidxTestRunnerVersion : '1.7.0'
     // OpenCV: the app should define opencvVersion in its variables.gradle, to share one OpenCV library with its other plugins
     opencvVersion = rootProject.hasProperty('opencvVersion') ? rootProject.ext.opencvVersion : '4.12.0'
 }
@@ -41,6 +44,13 @@ android {
     lintOptions {
         abortOnError = false
     }
+    sourceSets {
+        // Shared fixtures of the Android and web implementations (images + ground-truth.json), see docs/algorithm.md
+        androidTest.assets.srcDirs += ['../test/fixtures']
+    }
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_21
         targetCompatibility JavaVersion.VERSION_21
@@ -59,9 +69,11 @@ dependencies {
     implementation project(':capacitor-android')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.exifinterface:exifinterface:$androidxExifInterfaceVersion"
+    implementation "com.google.android.gms:play-services-base:$playServicesBaseVersion"
     implementation "com.google.android.gms:play-services-mlkit-document-scanner:$mlkitDocumentScannerVersion"
     implementation "org.opencv:opencv:$opencvVersion"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test:runner:$androidxTestRunnerVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
 }

@@ -7,7 +7,10 @@ android {
   }
 }
 
+apply from: "../capacitor-cordova-android-plugins/cordova.variables.gradle"
 dependencies {
+    implementation project(':capacitor-app')
+    implementation project(':capacitor-camera')
     implementation project(':sumaris-net-capacitor-document-scanner')
 
 }

@@ -48,7 +48,8 @@ public final class PageDetector {
     /** Detect the page in a BGR image (EXIF orientation already applied). The input Mat is not modified. */
     public static Result detect(Mat bgr) {
         ImageLoader.initOpenCv();
-        int width = bgr.cols(), height = bgr.rows();
+        int width = bgr.cols(),
+            height = bgr.rows();
 
         // 1. Resize (no upscale)
         double s = PageGeometry.scaleToLongSide(width, height, DETECT_LONG_SIDE, false);

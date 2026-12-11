@@ -9,7 +9,12 @@ public class PageGeometryTest {
 
     private static final double EPS = 1e-9;
 
-    private static final double[][] ORDERED = { { 100, 50 }, { 900, 80 }, { 950, 1200 }, { 60, 1150 } };
+    private static final double[][] ORDERED = {
+        { 100, 50 },
+        { 900, 80 },
+        { 950, 1200 },
+        { 60, 1150 }
+    };
 
     private static void assertQuad(double[][] expected, double[][] actual) {
         assertEquals(4, actual.length);
@@ -31,7 +36,7 @@ public class PageGeometryTest {
             { ORDERED[2], ORDERED[0], ORDERED[3], ORDERED[1] },
             { ORDERED[3], ORDERED[2], ORDERED[1], ORDERED[0] },
             { ORDERED[1], ORDERED[3], ORDERED[0], ORDERED[2] },
-            ORDERED,
+            ORDERED
         };
         for (double[][] p : permutations) assertQuad(ORDERED, PageGeometry.orderCorners(p));
     }
@@ -39,22 +44,51 @@ public class PageGeometryTest {
     @Test
     public void orderCornersOfARotatedPage() {
         // Page rotated by ~10 degrees clockwise
-        double[][] rotated = { { 300, 100 }, { 1000, 220 }, { 820, 1300 }, { 120, 1180 } };
+        double[][] rotated = {
+            { 300, 100 },
+            { 1000, 220 },
+            { 820, 1300 },
+            { 120, 1180 }
+        };
         double[][] shuffled = { rotated[1], rotated[3], rotated[2], rotated[0] };
         assertQuad(rotated, PageGeometry.orderCorners(shuffled));
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void orderCornersNeedsFourPoints() {
-        PageGeometry.orderCorners(new double[][] { { 0, 0 }, { 1, 1 } });
+        PageGeometry.orderCorners(new double[][] {
+            { 0, 0 },
+            { 1, 1 }
+        });
     }
 
     @Test
     public void imageCornersAndClamp() {
-        assertQuad(new double[][] { { 0, 0 }, { 99, 0 }, { 99, 49 }, { 0, 49 } }, PageGeometry.imageCorners(100, 50));
-        double[][] q = { { -2, 3 }, { 60, -1 }, { 60, 30 }, { 1, 30 } };
+        assertQuad(
+            new double[][] {
+                { 0, 0 },
+                { 99, 0 },
+                { 99, 49 },
+                { 0, 49 }
+            },
+            PageGeometry.imageCorners(100, 50)
+        );
+        double[][] q = {
+            { -2, 3 },
+            { 60, -1 },
+            { 60, 30 },
+            { 1, 30 }
+        };
         // scale 0.5: coordinates doubled, then clamped to [0, 99] x [0, 49]
-        assertQuad(new double[][] { { 0, 6 }, { 99, 0 }, { 99, 49 }, { 2, 49 } }, PageGeometry.unscaleAndClamp(q, 0.5, 100, 50));
+        assertQuad(
+            new double[][] {
+                { 0, 6 },
+                { 99, 0 },
+                { 99, 49 },
+                { 2, 49 }
+            },
+            PageGeometry.unscaleAndClamp(q, 0.5, 100, 50)
+        );
     }
 
     @Test
@@ -68,17 +102,45 @@ public class PageGeometryTest {
 
     @Test
     public void polygonArea() {
-        assertEquals(200 * 100, PageGeometry.polygonArea(new double[][] { { 0, 0 }, { 200, 0 }, { 200, 100 }, { 0, 100 } }), EPS);
+        assertEquals(
+            200 * 100,
+            PageGeometry.polygonArea(new double[][] {
+                { 0, 0 },
+                { 200, 0 },
+                { 200, 100 },
+                { 0, 100 }
+            }),
+            EPS
+        );
         // Orientation does not matter
-        assertEquals(200 * 100, PageGeometry.polygonArea(new double[][] { { 0, 0 }, { 0, 100 }, { 200, 100 }, { 200, 0 } }), EPS);
+        assertEquals(
+            200 * 100,
+            PageGeometry.polygonArea(new double[][] {
+                { 0, 0 },
+                { 0, 100 },
+                { 200, 100 },
+                { 200, 0 }
+            }),
+            EPS
+        );
     }
 
     @Test
     public void warpSizeAuto() {
-        double[][] rect = { { 10, 20 }, { 1010, 20 }, { 1010, 1420 }, { 10, 1420 } };
+        double[][] rect = {
+            { 10, 20 },
+            { 1010, 20 },
+            { 1010, 1420 },
+            { 10, 1420 }
+        };
         assertArrayEquals(new int[] { 1000, 1400 }, PageGeometry.warpSize(rect, false, 3508));
         // Perspective: the longest of the opposite sides
-        double[][] trapezoid = { { 100, 0 }, { 900, 0 }, { 1000, 1000 }, { 0, 1000 } };
+        double[][] trapezoid = {
+            { 100, 0 },
+            { 900, 0 },
+            { 1000, 1000 },
+            { 0, 1000 }
+        };
         int[] size = PageGeometry.warpSize(trapezoid, false, 3508);
         assertEquals(1000, size[0]);
         assertEquals((int) Math.round(Math.hypot(100, 1000)), size[1]);
@@ -86,7 +148,12 @@ public class PageGeometryTest {
 
     @Test
     public void warpSizeNeverUpscalesAndCapsToMaxSize() {
-        double[][] rect = { { 0, 0 }, { 2000, 0 }, { 2000, 4000 }, { 0, 4000 } };
+        double[][] rect = {
+            { 0, 0 },
+            { 2000, 0 },
+            { 2000, 4000 },
+            { 0, 4000 }
+        };
         assertArrayEquals(new int[] { 1754, 3508 }, PageGeometry.warpSize(rect, false, 3508));
         assertArrayEquals(new int[] { 2000, 4000 }, PageGeometry.warpSize(rect, false, 5000));
     }
@@ -94,13 +161,28 @@ public class PageGeometryTest {
     @Test
     public void warpSizeA4() {
         // Portrait: h >= w, height kept
-        double[][] portrait = { { 0, 0 }, { 1000, 0 }, { 1000, 1500 }, { 0, 1500 } };
+        double[][] portrait = {
+            { 0, 0 },
+            { 1000, 0 },
+            { 1000, 1500 },
+            { 0, 1500 }
+        };
         assertArrayEquals(new int[] { (int) Math.round(1500 / Math.sqrt(2)), 1500 }, PageGeometry.warpSize(portrait, true, 3508));
         // Landscape: width kept
-        double[][] landscape = { { 0, 0 }, { 1600, 0 }, { 1600, 1000 }, { 0, 1000 } };
+        double[][] landscape = {
+            { 0, 0 },
+            { 1600, 0 },
+            { 1600, 1000 },
+            { 0, 1000 }
+        };
         assertArrayEquals(new int[] { 1600, (int) Math.round(1600 / Math.sqrt(2)) }, PageGeometry.warpSize(landscape, true, 3508));
         // A4 then capped: 3508 x 2480 (A4 at 300 dpi)
-        double[][] big = { { 0, 0 }, { 3000, 0 }, { 3000, 5000 }, { 0, 5000 } };
+        double[][] big = {
+            { 0, 0 },
+            { 3000, 0 },
+            { 3000, 5000 },
+            { 0, 5000 }
+        };
         assertArrayEquals(new int[] { 2481, 3508 }, PageGeometry.warpSize(big, true, 3508));
     }
 
@@ -129,7 +211,12 @@ public class PageGeometryTest {
 
     @Test
     public void maxCornerDistance() {
-        double[][] shifted = { { 103, 54 }, { 900, 80 }, { 950, 1200 }, { 60, 1150 } };
+        double[][] shifted = {
+            { 103, 54 },
+            { 900, 80 },
+            { 950, 1200 },
+            { 60, 1150 }
+        };
         assertEquals(5, PageGeometry.maxCornerDistance(ORDERED, shifted), EPS);
     }
 }

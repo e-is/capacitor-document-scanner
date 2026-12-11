@@ -102,20 +102,15 @@ public class FixturesParityTest {
         Mat image = ImageLoader.decode(readImage(file));
         Mat page = null;
         try {
-            int w = image.cols(), h = image.rows();
+            int w = image.cols(),
+                h = image.rows();
             boolean synthetic = entry.optBoolean("synthetic", false);
             boolean expectedFound = entry.optBoolean("found", true);
             double[][] expected = parseCorners(entry.optJSONArray("corners"));
 
             // detectPage
             PageDetector.Result r = PageDetector.detect(image);
-            String detail = String.format(
-                Locale.ROOT,
-                "%s: found=%s areaRatio=%.3f",
-                file,
-                r.found,
-                r.areaRatio
-            );
+            String detail = String.format(Locale.ROOT, "%s: found=%s areaRatio=%.3f", file, r.found, r.areaRatio);
             if (r.found != expectedFound) {
                 failures.add(file + ": detectPage found=" + r.found + ", expected " + expectedFound);
             } else if (expectedFound && expected != null) {
@@ -141,7 +136,11 @@ public class FixturesParityTest {
             Mat target = page != null ? page : image;
             JSONObject flags = entry.optJSONObject("flags");
             if (flags != null) {
-                PageEnhancer.Quality q = PageEnhancer.quality(target, PageEnhancer.DEFAULT_BLUR_THRESHOLD, PageEnhancer.DEFAULT_MIN_LONG_SIDE);
+                PageEnhancer.Quality q = PageEnhancer.quality(
+                    target,
+                    PageEnhancer.DEFAULT_BLUR_THRESHOLD,
+                    PageEnhancer.DEFAULT_MIN_LONG_SIDE
+                );
                 detail += String.format(Locale.ROOT, " sharpness=%.1f glareRatio=%.4f", q.sharpness, q.glareRatio);
                 checkFlag(failures, file, "blurry", flags, q.blurry);
                 checkFlag(failures, file, "glare", flags, q.glare);

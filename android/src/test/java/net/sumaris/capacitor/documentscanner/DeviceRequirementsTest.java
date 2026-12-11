@@ -37,15 +37,15 @@ public class DeviceRequirementsTest {
     @Test
     public void realDevices() {
         assertFalse(
-            DeviceRequirements.isEmulator(
-                "google/shiba/shiba:15/AP4A.250105.002/12701944:user/release-keys",
-                "shiba",
-                "shiba",
-                "Pixel 8"
-            )
+            DeviceRequirements.isEmulator("google/shiba/shiba:15/AP4A.250105.002/12701944:user/release-keys", "shiba", "shiba", "Pixel 8")
         );
         assertFalse(
-            DeviceRequirements.isEmulator("samsung/a54xnsxx/a54x:14/UP1A.231005.007/A546BXXS7BXF1:user/release-keys", "s5e8835", "a54xnsxx", "SM-A546B")
+            DeviceRequirements.isEmulator(
+                "samsung/a54xnsxx/a54x:14/UP1A.231005.007/A546BXXS7BXF1:user/release-keys",
+                "s5e8835",
+                "a54xnsxx",
+                "SM-A546B"
+            )
         );
         assertFalse(DeviceRequirements.isEmulator((String[]) null));
         assertFalse(DeviceRequirements.isEmulator((String) null));

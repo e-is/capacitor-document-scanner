@@ -21,7 +21,8 @@ final class SyntheticPage {
     /** Vertical position of the ruled lines, as a fraction of the page height. */
     static final double[] LINES = { 0.12, 0.2, 0.28, 0.36, 0.44, 0.52, 0.6, 0.68, 0.76, 0.84 };
     /** Horizontal extent of the lines. */
-    static final double LINE_LEFT = 0.08, LINE_RIGHT = 0.92;
+    static final double LINE_LEFT = 0.08,
+        LINE_RIGHT = 0.92;
     static final Scalar PAPER = new Scalar(232, 234, 236);
     static final Scalar INK = new Scalar(40, 40, 40);
     static final Scalar BLUE_INK = new Scalar(170, 70, 30);
@@ -39,7 +40,7 @@ final class SyntheticPage {
         Mat page = new Mat(PAGE_HEIGHT, PAGE_WIDTH, CvType.CV_8UC3, PAPER);
         for (int i = 0; i < LINES.length; i++) {
             int y = (int) Math.round(LINES[i] * PAGE_HEIGHT);
-            Scalar color = (i == 3) ? BLUE_INK : INK;
+            Scalar color = i == 3 ? BLUE_INK : INK;
             Imgproc.line(
                 page,
                 new Point(LINE_LEFT * PAGE_WIDTH, y),
@@ -54,8 +55,17 @@ final class SyntheticPage {
         for (int i = 0; i < LINES.length; i++) {
             if (i == 3) continue;
             int y = (int) Math.round(LINES[i] * PAGE_HEIGHT) - 10;
-            String text = (i % 2 == 0) ? "Espece 12 cm  Poids 0,45 kg  Lot A" : "Trait 3 - 47.25N 3.12W - sonde 85 m";
-            Imgproc.putText(page, text, new Point(LINE_LEFT * PAGE_WIDTH + 10, y), Imgproc.FONT_HERSHEY_SIMPLEX, 1.0, INK, 2, Imgproc.LINE_AA);
+            String text = i % 2 == 0 ? "Espece 12 cm  Poids 0,45 kg  Lot A" : "Trait 3 - 47.25N 3.12W - sonde 85 m";
+            Imgproc.putText(
+                page,
+                text,
+                new Point(LINE_LEFT * PAGE_WIDTH + 10, y),
+                Imgproc.FONT_HERSHEY_SIMPLEX,
+                1.0,
+                INK,
+                2,
+                Imgproc.LINE_AA
+            );
         }
         // Paper grain
         Mat page16 = new Mat();
@@ -114,7 +124,7 @@ final class SyntheticPage {
         Mat gradient = new Mat(sceneHeight, sceneWidth, CvType.CV_32FC3);
         float[] row = new float[sceneWidth * 3];
         for (int x = 0; x < sceneWidth; x++) {
-            float g = 0.75f + 0.25f * x / (sceneWidth - 1);
+            float g = 0.75f + (0.25f * x) / (sceneWidth - 1);
             row[3 * x] = g;
             row[3 * x + 1] = g;
             row[3 * x + 2] = g;

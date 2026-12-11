@@ -24,7 +24,8 @@ public final class PageWarper {
         ImageLoader.initOpenCv();
         if (corners == null || corners.length != 4) throw new IllegalArgumentException("4 corners expected");
         int[] size = PageGeometry.warpSize(corners, a4, maxSize);
-        int w = size[0], h = size[1];
+        int w = size[0],
+            h = size[1];
         MatOfPoint2f src = new MatOfPoint2f(
             new Point(corners[0][0], corners[0][1]),
             new Point(corners[1][0], corners[1][1]),

@@ -35,11 +35,26 @@ public class PageAlgorithmsTest {
 
     private static final double[][][] LAYOUTS = {
         // Portrait photo, moderate perspective
-        { { 250, 200 }, { 950, 260 }, { 1020, 1400 }, { 170, 1330 } },
+        {
+            { 250, 200 },
+            { 950, 260 },
+            { 1020, 1400 },
+            { 170, 1330 }
+        },
         // Strong perspective (photo taken at an angle), page tilted
-        { { 380, 180 }, { 900, 230 }, { 1100, 1450 }, { 90, 1380 } },
+        {
+            { 380, 180 },
+            { 900, 230 },
+            { 1100, 1450 },
+            { 90, 1380 }
+        },
         // Page rotated by ~8 degrees, smaller in the frame
-        { { 420, 330 }, { 960, 410 }, { 820, 1290 }, { 280, 1210 } },
+        {
+            { 420, 330 },
+            { 960, 410 },
+            { 820, 1290 },
+            { 280, 1210 }
+        }
     };
 
     @BeforeClass
@@ -115,7 +130,8 @@ public class PageAlgorithmsTest {
         double[][] corners = new double[4][];
         for (int k = 0; k < 4; k++) corners[k] = new double[] { LAYOUTS[0][k][0] * 2, LAYOUTS[0][k][1] * 2 };
         SyntheticPage page = SyntheticPage.create(2400, 3200, corners, 42);
-        Mat warped = null, enhanced = null;
+        Mat warped = null,
+            enhanced = null;
         try {
             PageDetector.Result r = PageDetector.detect(page.scene);
             assertTrue(r.found);
@@ -126,7 +142,10 @@ public class PageAlgorithmsTest {
             assertEquals(expected[1], warped.rows(), 1);
 
             PageEnhancer.Quality q = PageEnhancer.quality(warped, PageEnhancer.DEFAULT_BLUR_THRESHOLD, PageEnhancer.DEFAULT_MIN_LONG_SIDE);
-            Log.i(TAG, "warped " + warped.cols() + "x" + warped.rows() + " quality: sharpness=" + q.sharpness + " glareRatio=" + q.glareRatio);
+            Log.i(
+                TAG,
+                "warped " + warped.cols() + "x" + warped.rows() + " quality: sharpness=" + q.sharpness + " glareRatio=" + q.glareRatio
+            );
             assertFalse("blurry", q.blurry);
             assertFalse("glare", q.glare);
             int longSide = Math.max(warped.cols(), warped.rows());
@@ -134,12 +153,14 @@ public class PageAlgorithmsTest {
 
             enhanced = PageEnhancer.enhance(warped);
             assertEquals(warped.size(), enhanced.size());
-            int w = enhanced.cols(), h = enhanced.rows();
-            int x0 = (int) (0.15 * w), x1 = (int) (0.85 * w);
+            int w = enhanced.cols(),
+                h = enhanced.rows();
+            int x0 = (int) (0.15 * w),
+                x1 = (int) (0.85 * w);
             // Paper between the ruled lines
             double minPaper = 255;
             for (int i = 0; i + 1 < SyntheticPage.LINES.length; i++) {
-                int y = (int) Math.round((SyntheticPage.LINES[i] + SyntheticPage.LINES[i + 1]) / 2 * h);
+                int y = (int) Math.round(((SyntheticPage.LINES[i] + SyntheticPage.LINES[i + 1]) / 2) * h);
                 minPaper = Math.min(minPaper, SyntheticPage.meanGray(enhanced, x0, y - 10, x1, y + 10));
             }
             // Ink of the ruled lines
@@ -183,7 +204,12 @@ public class PageAlgorithmsTest {
     @Test
     public void warpA4AndMaxSize() {
         Mat image = new Mat(1600, 1200, CvType.CV_8UC3, new Scalar(200, 200, 200));
-        double[][] corners = { { 100, 100 }, { 1100, 100 }, { 1100, 1500 }, { 100, 1500 } };
+        double[][] corners = {
+            { 100, 100 },
+            { 1100, 100 },
+            { 1100, 1500 },
+            { 100, 1500 }
+        };
         Mat a4 = PageWarper.warp(image, corners, true, 3508);
         Mat capped = PageWarper.warp(image, corners, false, 700);
         try {
@@ -274,11 +300,20 @@ public class PageAlgorithmsTest {
             Mat loaded = ImageLoader.load(context(), file.getAbsolutePath());
             boolean swapped = orientation >= 5;
             assertEquals("orientation " + orientation, swapped ? 200 : 300, loaded.cols());
-            int w = loaded.cols(), h = loaded.rows();
-            int[][] probes = { { 10, 10 }, { w - 10, 10 }, { w - 10, h - 10 }, { 10, h - 10 } };
+            int w = loaded.cols(),
+                h = loaded.rows();
+            int[][] probes = {
+                { 10, 10 },
+                { w - 10, 10 },
+                { w - 10, h - 10 },
+                { 10, h - 10 }
+            };
             int[] p = probes[expectedCorner[orientation]];
             double[] px = loaded.get(p[1], p[0]);
-            assertTrue("orientation " + orientation + ": mark expected at corner " + expectedCorner[orientation], px[2] > 200 && px[0] < 60);
+            assertTrue(
+                "orientation " + orientation + ": mark expected at corner " + expectedCorner[orientation],
+                px[2] > 200 && px[0] < 60
+            );
             loaded.release();
             file.delete();
         }

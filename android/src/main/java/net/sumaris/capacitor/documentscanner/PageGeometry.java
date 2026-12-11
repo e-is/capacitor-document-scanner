@@ -16,7 +16,7 @@ public final class PageGeometry {
 
     /** {@code n} if odd, else {@code n + 1}. */
     public static int odd(int n) {
-        return (n % 2 == 1) ? n : n + 1;
+        return n % 2 == 1 ? n : n + 1;
     }
 
     /**
@@ -28,7 +28,7 @@ public final class PageGeometry {
         int max = Math.max(width, height);
         if (max <= 0) return 1;
         double s = (double) longSide / max;
-        return (!allowUpscale && s > 1) ? 1 : s;
+        return !allowUpscale && s > 1 ? 1 : s;
     }
 
     /** Size ({@code {width, height}}) of an image resized by {@code scale}, rounded, at least 1 px. */
@@ -42,9 +42,14 @@ public final class PageGeometry {
      */
     public static double[][] orderCorners(double[][] points) {
         if (points == null || points.length != 4) throw new IllegalArgumentException("4 points expected");
-        double[] tl = null, tr = null, br = null, bl = null;
-        double minSum = Double.POSITIVE_INFINITY, maxSum = Double.NEGATIVE_INFINITY;
-        double minDiff = Double.POSITIVE_INFINITY, maxDiff = Double.NEGATIVE_INFINITY;
+        double[] tl = null,
+            tr = null,
+            br = null,
+            bl = null;
+        double minSum = Double.POSITIVE_INFINITY,
+            maxSum = Double.NEGATIVE_INFINITY;
+        double minDiff = Double.POSITIVE_INFINITY,
+            maxDiff = Double.NEGATIVE_INFINITY;
         for (double[] p : points) {
             double sum = p[0] + p[1];
             double diff = p[1] - p[0];
@@ -70,15 +75,22 @@ public final class PageGeometry {
 
     /** The corners of a {@code width × height} image: (0,0), (w−1,0), (w−1,h−1), (0,h−1). */
     public static double[][] imageCorners(int width, int height) {
-        double r = Math.max(0, width - 1), b = Math.max(0, height - 1);
-        return new double[][] { { 0, 0 }, { r, 0 }, { r, b }, { 0, b } };
+        double r = Math.max(0, width - 1),
+            b = Math.max(0, height - 1);
+        return new double[][] {
+            { 0, 0 },
+            { r, 0 },
+            { r, b },
+            { 0, b }
+        };
     }
 
     /** Divide the coordinates by {@code scale}, then clamp them to [0, width − 1] × [0, height − 1]. */
     public static double[][] unscaleAndClamp(double[][] quad, double scale, int width, int height) {
         double[][] out = new double[quad.length][];
         for (int i = 0; i < quad.length; i++) {
-            double x = quad[i][0] / scale, y = quad[i][1] / scale;
+            double x = quad[i][0] / scale,
+                y = quad[i][1] / scale;
             out[i] = new double[] { clamp(x, 0, width - 1), clamp(y, 0, height - 1) };
         }
         return out;
@@ -96,7 +108,8 @@ public final class PageGeometry {
     public static double polygonArea(double[][] points) {
         double sum = 0;
         for (int i = 0; i < points.length; i++) {
-            double[] p = points[i], q = points[(i + 1) % points.length];
+            double[] p = points[i],
+                q = points[(i + 1) % points.length];
             sum += p[0] * q[1] - q[0] * p[1];
         }
         return Math.abs(sum) / 2;
@@ -111,7 +124,10 @@ public final class PageGeometry {
      * @return {@code {width, height}}, at least 1 px each
      */
     public static int[] warpSize(double[][] corners, boolean a4, int maxSize) {
-        double[] tl = corners[0], tr = corners[1], br = corners[2], bl = corners[3];
+        double[] tl = corners[0],
+            tr = corners[1],
+            br = corners[2],
+            bl = corners[3];
         double w = Math.max(distance(tr, tl), distance(br, bl));
         double h = Math.max(distance(bl, tl), distance(br, tr));
         if (a4) {

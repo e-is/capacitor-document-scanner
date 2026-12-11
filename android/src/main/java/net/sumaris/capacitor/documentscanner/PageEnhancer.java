@@ -40,7 +40,8 @@ public final class PageEnhancer {
     /** Quality checks of the input image (steps 1 to 3). The input Mat is not modified. */
     public static Quality quality(Mat bgr, double blurThreshold, int minLongSide) {
         ImageLoader.initOpenCv();
-        int width = bgr.cols(), height = bgr.rows();
+        int width = bgr.cols(),
+            height = bgr.rows();
         double s = PageGeometry.scaleToLongSide(width, height, QUALITY_LONG_SIDE, true);
         int[] size = PageGeometry.scaledSize(width, height, s);
         Mat resized = new Mat();
@@ -80,7 +81,8 @@ public final class PageEnhancer {
     /** Enhancement (steps 4 to 7). The input Mat is not modified; returns a new BGR Mat (to be released). */
     public static Mat enhance(Mat bgr) {
         ImageLoader.initOpenCv();
-        int width = bgr.cols(), height = bgr.rows();
+        int width = bgr.cols(),
+            height = bgr.rows();
 
         // 4. Background estimation (per channel: the morphology and median filters work channel by channel)
         double s = PageGeometry.scaleToLongSide(width, height, BG_LONG_SIDE, true);

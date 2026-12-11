@@ -1,0 +1,10 @@
+@sumaris-net/capacitor-document-scanner
+Copyright 2026 SUMARiS team (Ifremer and partners)
+
+This product includes software derived from @capacitor-mlkit/document-scanner
+(https://github.com/capawesome-team/capacitor-mlkit, packages/document-scanner, version 8.2.2),
+Copyright Robin Genz and the Capawesome contributors, licensed under the Apache License, Version 2.0.
+The derived files carry a notice at their top.
+
+This product uses OpenCV (https://opencv.org), licensed under the Apache License, Version 2.0,
+and the Google ML Kit document scanner (Google Play services), subject to the Google APIs Terms of Service.

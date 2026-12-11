@@ -36,13 +36,11 @@ they can be grepped on both platforms.
 
 ### Implementation choices (not fixed by algorithm.md)
 
-- **Median / percentile** of a histogram: the smallest value `v` whose cumulative count is ≥ `fraction × total`
-  (`PageGeometry.percentile`), used for the Canny median (0.5) and the black point (`STRETCH_LOW` = 0.005).
-- **Image corners** (when no page is found) are `(0,0), (w−1,0), (w−1,h−1), (0,h−1)`, and detected corners are
-  clamped to `[0, w−1] × [0, h−1]`.
-- **Candidate selection**: candidates with an area ≥ 0.98 × image area are dropped first, then the largest
-  4-vertex candidate is kept, else the largest weak (`minAreaRect`) one. A weak candidate's area is the
-  `minAreaRect` area.
+- The **percentile**, **image corners**, clamping and the weak-candidate area follow the "Common definitions" of
+  algorithm.md (`PageGeometry.percentile`, `imageCorners`, `unscaleAndClamp`).
+- **Candidate selection** (algorithm.md §1 step 5): drop candidates ≥ `MAX_AREA_RATIO` × image area, drop those
+  cut by the image border (`PageGeometry.touchesBorder`, `BORDER_MARGIN` × long side of the 1000 px detection
+  image), then the largest 4-vertex candidate, else the largest weak (`minAreaRect`) one.
 - Decoding uses `Imgcodecs.imdecode(IMREAD_COLOR | IMREAD_IGNORE_ORIENTATION)` then applies the EXIF orientation
   read by `ExifInterface` (all 8 values, flips included), so OpenCV does not rotate twice.
 - `enhancePage` writes the result with the same size as the input; `quality` is measured on the input.
@@ -107,8 +105,9 @@ npm run verify:android           # = cd android && ./gradlew clean build test (J
     `file://` / absolute path input and the cache output.
   - `FixturesParityTest`: runs every entry of the shared `test/fixtures/ground-truth.json` (packaged as androidTest
     assets through `sourceSets.androidTest.assets.srcDirs += ['../test/fixtures']`) with the tolerances of
-    algorithm.md "Parity checks". Skipped when the file is absent. The `flags` are checked on the page warped with
-    the ground-truth corners (what `enhancePage` receives), or on the whole image when there is no page.
+    algorithm.md "Parity checks" (corners, expected `warp` size and `paperFormat`, only the `flags` present, paper
+    bands and 1 % ink percentile on the synthetic pages). Skipped when the file is absent. Detected corners are
+    logged as `CORNERS <file> <found> [[x,y]...]` to compare with the web implementation.
     Per-image results are logged: `adb logcat -s FixturesParityTest PageAlgorithmsTest`.
   - Reports: `android/build/reports/androidTests/connected/debug/index.html`.
 
@@ -117,9 +116,13 @@ npm run verify:android           # = cd android && ./gradlew clean build test (J
 - Any x86_64 system image works for the OpenCV tests (the OpenCV AAR ships x86, x86_64, armeabi-v7a, arm64-v8a).
   Headless: `emulator -avd <name> -no-window -no-audio -no-boot-anim`, then wait for
   `adb shell getprop sys.boot_completed` = 1.
-- The **ML Kit scanner cannot be tested on an emulator**: `isScannerAvailable()` returns `unsupported-device`
-  there. Test `scanDocument`, cancel, multi-page, `installScanner` and `appRestoredResult` (Developer options →
-  "Don't keep activities") on a real device with Google Play services.
+- `isScannerAvailable()` returns `unsupported-device` on emulators (heuristic). However, on a recent **Google
+  Play** system image (`Medium_Tablet_Android_16`, API 36), `installScanner()` completes and `scanDocument()` works
+  (camera virtual scene and gallery import), so the scanner itself can be tried there by calling `scanDocument()`
+  directly. Still test cancel, multi-page and `appRestoredResult` (Developer options → "Don't keep activities") on
+  a real device with Google Play services.
+- `enhancePage` on a page already cleaned by ML Kit reports `glare: true` (the paper is pure white: the glare
+  heuristic counts it).
 - The plugin methods can be called on the test app from a shell through the WebView DevTools protocol (debug
   builds): `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>`, then `Runtime.evaluate` of
   `Capacitor.Plugins.DocumentScanner.detectPage({ uri })` (or use `chrome://inspect`).

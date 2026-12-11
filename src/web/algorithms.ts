@@ -63,7 +63,7 @@ export function odd(n: number): number {
 export function percentile8U(gray: Mat, ratio: number): number {
   const data: Uint8Array = gray.data;
   const hist = new Uint32Array(256);
-  for (let i = 0; i < data.length; i++) hist[data[i]]++;
+  for (const value of data) hist[value]++;
   const target = ratio * data.length;
   let cumul = 0;
   for (let v = 0; v < 256; v++) {
@@ -312,7 +312,12 @@ export function warpPageMat(
 ): Mat {
   if (!corners || corners.length !== 4) throw new Error('corners: 4 points expected (TL, TR, BR, BL)');
   const { width: w, height: h } = warpSize(corners, paperFormat, maxSize);
-  const srcPts = cv.matFromArray(4, 1, cv.CV_32FC2, corners.reduce<number[]>((a, p) => a.concat(p.x, p.y), []));
+  const srcPts = cv.matFromArray(
+    4,
+    1,
+    cv.CV_32FC2,
+    corners.reduce<number[]>((a, p) => a.concat(p.x, p.y), []),
+  );
   const dstPts = cv.matFromArray(4, 1, cv.CV_32FC2, [0, 0, w - 1, 0, w - 1, h - 1, 0, h - 1]);
   const matrix = cv.getPerspectiveTransform(srcPts, dstPts);
   const dst = new cv.Mat();
@@ -344,7 +349,12 @@ export function pageQualityMat(
   const mean = new cv.Mat();
   const stddev = new cv.Mat();
   const glareMask = new cv.Mat();
-  const low = new cv.Mat(resized.rows, resized.cols, resized.type(), new cv.Scalar(GLARE_LEVEL, GLARE_LEVEL, GLARE_LEVEL, 0));
+  const low = new cv.Mat(
+    resized.rows,
+    resized.cols,
+    resized.type(),
+    new cv.Scalar(GLARE_LEVEL, GLARE_LEVEL, GLARE_LEVEL, 0),
+  );
   const high = new cv.Mat(resized.rows, resized.cols, resized.type(), new cv.Scalar(255, 255, 255, 0));
   try {
     cv.cvtColor(resized, gray, cv.COLOR_BGR2GRAY);

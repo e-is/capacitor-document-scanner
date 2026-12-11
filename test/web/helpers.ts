@@ -2,11 +2,10 @@
  * Node test helpers: load the reduced OpenCV.js build (wasm/opencv.js), decode the fixture images with pure-JS
  * decoders (jpeg-js, pngjs), apply the EXIF orientation (the browser does it with createImageBitmap).
  */
+import jpeg from 'jpeg-js';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-
-import jpeg from 'jpeg-js';
 import { PNG } from 'pngjs';
 
 import { rgbaToBgr } from '../../src/web/algorithms';

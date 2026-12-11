@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * The OpenCV.js module (`cv`). OpenCV.js has no official typings: kept as `any` on purpose,
  * every use is in `algorithms.ts` and covered by the fixture tests.

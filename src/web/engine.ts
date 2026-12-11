@@ -15,8 +15,8 @@ import {
   warpPageMat,
 } from './algorithms';
 import type { Pt } from './algorithms';
-import { decodeToBgr, encodeJpeg } from './image-io';
 import type { OpenCV } from './cv';
+import { decodeToBgr, encodeJpeg } from './image-io';
 
 export interface WarpParams {
   corners: Pt[];

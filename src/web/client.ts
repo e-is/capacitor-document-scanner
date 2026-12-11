@@ -3,10 +3,10 @@
  * OpenCV.js is loaded lazily, once.
  */
 import { getDocumentScannerWebConfig } from './config';
-import { runOperation } from './engine';
-import type { OperationRequest, OperationResult } from './engine';
 import type { OpenCV } from './cv';
 import { whenOpenCVReady } from './cv';
+import { runOperation } from './engine';
+import type { OperationRequest, OperationResult } from './engine';
 import { WORKER_SOURCE } from './worker-source';
 
 interface Backend {

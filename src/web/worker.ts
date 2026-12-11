@@ -6,10 +6,10 @@
  *   { id, type: 'init', opencvUrl }                   load OpenCV.js (importScripts), reply { id, result: true }
  *   { id, type: 'run', request: OperationRequest }    reply { id, result } or { id, error }
  */
-import type { OperationRequest } from './engine';
-import { runOperation } from './engine';
 import type { OpenCV } from './cv';
 import { whenOpenCVReady } from './cv';
+import type { OperationRequest } from './engine';
+import { runOperation } from './engine';
 
 interface WorkerScope {
   cv?: OpenCV;

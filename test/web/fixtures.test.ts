@@ -123,7 +123,9 @@ describe.each(entries)('%s', (file, gt) => {
           meanOf(gray, bx, by, bw, h - 2 * by), // left
           meanOf(gray, w - bx - bw, by, bw, h - 2 * by), // right
         ];
-        expect(Math.min(...bands), `paper bands ${bands.map((b) => b.toFixed(1)).join(', ')}`).toBeGreaterThanOrEqual(235);
+        expect(Math.min(...bands), `paper bands ${bands.map((b) => b.toFixed(1)).join(', ')}`).toBeGreaterThanOrEqual(
+          235,
+        );
         // Ink: the darkest 1 % of the page stays darker than 120
         expect(percentile8U(gray, 0.01)).toBeLessThan(120);
       }

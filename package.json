@@ -14,7 +14,8 @@
     "Package.swift",
     "SumarisNetCapacitorDocumentScanner.podspec",
     "dist/",
-    "wasm/"
+    "wasm/",
+    "NOTICE"
   ],
   "author": "SUMARiS team",
   "license": "Apache-2.0",

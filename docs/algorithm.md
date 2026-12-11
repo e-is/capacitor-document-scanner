@@ -8,18 +8,26 @@ Any change of a step or a parameter is made **here first**, then in both impleme
 
 Notations: `long` = longest side of an image, `odd(n)` = `n` if odd, else `n + 1`.
 
+Common definitions (both implementations):
+
+- **Percentile / median** of an 8-bit image: the smallest value `v` whose cumulative histogram count is
+  ≥ `fraction × total pixel count` (median: `fraction = 0.5`).
+- **Image corners**: `(0, 0)`, `(w − 1, 0)`, `(w − 1, h − 1)`, `(0, h − 1)` (TL, TR, BR, BL).
+
 ## 0. Image loading (all methods)
 
 1. Decode the image (JPEG or PNG).
-2. Apply the **EXIF orientation** (camera photos are often stored rotated). Every coordinate exchanged with the
-   caller is expressed in the oriented image.
+2. Apply the **EXIF orientation** (camera photos are often stored rotated) **exactly once**: decode without
+   OpenCV's own EXIF handling (e.g. `IMREAD_IGNORE_ORIENTATION` when `imread`/`imdecode` is used), then rotate or
+   flip. Every coordinate exchanged with the caller is expressed in the oriented image.
    - Android: `ExifInterface` (`androidx.exifinterface`), then rotate/flip the `Mat`.
    - Web: `createImageBitmap(blob, { imageOrientation: 'from-image' })`.
 3. Convert to 3 channels BGR (`Mat` type `CV_8UC3`; drop alpha).
 
 ## 1. `detectPage` — page outline
 
-Constants: `DETECT_LONG_SIDE = 1000`, `MIN_AREA_RATIO = 0.20`, `APPROX_EPSILON = 0.02`, `MAX_CONTOURS = 10`.
+Constants: `DETECT_LONG_SIDE = 1000`, `MIN_AREA_RATIO = 0.20`, `APPROX_EPSILON = 0.02`, `MAX_CONTOURS = 10`,
+`MAX_AREA_RATIO = 0.98`, `BORDER_MARGIN = 0.01`.
 
 1. Resize to `long = DETECT_LONG_SIDE` (`INTER_AREA`; no upscale if smaller). Keep the scale factor `s`.
 2. Gray (`COLOR_BGR2GRAY`), then `GaussianBlur` 5×5, sigma 0.
@@ -33,12 +41,19 @@ Constants: `DETECT_LONG_SIDE = 1000`, `MIN_AREA_RATIO = 0.20`, `APPROX_EPSILON =
    1. `approxPolyDP(contour, APPROX_EPSILON × arcLength(contour, closed), closed)`.
    2. Candidate if it has **4 vertices**, is **convex** (`isContourConvex`) and its area ≥ `MIN_AREA_RATIO` × image area.
    3. Otherwise, if the contour area ≥ `MIN_AREA_RATIO` × image area, use the 4 points of its `minAreaRect` as a
-      **weak candidate** (only used when no 4-vertex candidate exists).
-5. Choose the candidate with the **largest area** (4-vertex candidates first, then weak ones).
-   Reject a candidate whose area ≥ 0.98 × image area (it is the image border, not a page).
+      **weak candidate** (only used when no 4-vertex candidate exists). Its area is the `minAreaRect` area
+      (`width × height`).
+5. Choose a candidate, in this order:
+   1. Drop every candidate whose area ≥ `MAX_AREA_RATIO` × image area (it is the image border, not a page).
+   2. Drop every candidate **cut by the image border**: one of its 4 sides has both endpoints within
+      `BORDER_MARGIN × long` (of the step 1 image) of the same image side (`x ≤ m`, `x ≥ w − 1 − m`, `y ≤ m` or
+      `y ≥ h − 1 − m`, with `m = BORDER_MARGIN × long`). A page must be fully visible; such a candidate is a
+      background region (table, wall) that runs out of the frame.
+   3. Take the 4-vertex candidate with the **largest area**; if none is left, the weak candidate with the
+      largest area.
 6. **Order the corners**: top-left = min(x + y), bottom-right = max(x + y), top-right = min(y − x),
    bottom-left = max(y − x).
-7. Scale back to the source image (divide by `s`), clamp to the image bounds.
+7. Scale back to the source image (divide by `s`), clamp to `[0, w − 1] × [0, h − 1]`.
 8. Result: `found = true`, `corners`, `areaRatio = candidate area / image area` (measured at step 1 size).
    If no candidate: `found = false`, `corners` = the image corners, `areaRatio = 0`.
 
@@ -90,5 +105,9 @@ The shared fixtures (`test/fixtures/ground-truth.json`) are run by both implemen
 
 - `detectPage`: each corner within **2 % of the image diagonal** of the ground truth (synthetic images: 1 %).
 - `warpPage`: output size within 1 px of the expected size.
-- `enhancePage`: mean gray of the paper area ≥ 235 and ink still darker than 120 on the synthetic pages;
-  `blurry`/`glare`/`tooSmall` flags as expected.
+- `enhancePage`: on the synthetic pages, enhanced from the page warped with the ground-truth corners, the mean
+  gray of the paper bands between 1.5 % and 4 % from each edge is ≥ 235, and the 1 % percentile of the gray is
+  < 120 (the ink stays dark).
+- Quality flags (`blurry`/`glare`/`tooSmall`, only those present in the fixture `flags`): measured on the page
+  warped with the **ground-truth corners** (default `maxSize`, `paperFormat` of the fixture `warp`), or on the
+  whole image when the fixture has no page.

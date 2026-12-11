@@ -1,4 +1,78 @@
 {
+  "photo-form-card-blue.jpg": {
+    "corners": [[220, 160], [1312, 175.5], [1304.5, 1927.5], [216, 1915.5]],
+    "found": true,
+    "synthetic": false,
+    "flags": {
+      "blurry": false,
+      "glare": false,
+      "tooSmall": true
+    },
+    "warp": {
+      "paperFormat": "auto",
+      "width": 1092,
+      "height": 1756
+    }
+  },
+  "photo-invoice-pad-grey.jpg": {
+    "corners": [[157.5, 310], [1848.5, 301], [1842.5, 1201], [167, 1210]],
+    "found": true,
+    "synthetic": false,
+    "flags": {
+      "blurry": false,
+      "glare": false,
+      "tooSmall": true
+    },
+    "warp": {
+      "paperFormat": "auto",
+      "width": 1691,
+      "height": 900
+    }
+  },
+  "photo-lottery-ticket-back-black.jpg": {
+    "corners": [[390, 77.5], [1675, 73], [1694, 1390.5], [374.5, 1385.5]],
+    "found": true,
+    "synthetic": false,
+    "flags": {
+      "glare": false,
+      "tooSmall": true
+    },
+    "warp": {
+      "paperFormat": "auto",
+      "width": 1320,
+      "height": 1318
+    }
+  },
+  "photo-lottery-ticket-black.jpg": {
+    "corners": [[339, 81], [1639, 82], [1654.5, 1417.5], [312, 1407.5]],
+    "found": true,
+    "synthetic": false,
+    "flags": {
+      "blurry": false,
+      "glare": false,
+      "tooSmall": true
+    },
+    "warp": {
+      "paperFormat": "auto",
+      "width": 1343,
+      "height": 1336
+    }
+  },
+  "photo-tobacco-label-black.jpg": {
+    "corners": [[58.75, 47.5], [1944, 50], [1937, 1411], [56, 1407.5]],
+    "found": true,
+    "synthetic": false,
+    "flags": {
+      "blurry": false,
+      "glare": false,
+      "tooSmall": true
+    },
+    "warp": {
+      "paperFormat": "auto",
+      "width": 1885,
+      "height": 1361
+    }
+  },
   "synthetic-blurred.jpg": {
     "corners": [[207, 265.1], [1024.7, 179.3], [1052.1, 1522.2], [173.1, 1541.9]],
     "found": true,

@@ -1,26 +1,123 @@
 <!doctype html>
-<html lang="en" dir="ltr" class="hydrated">
+<html lang="fr" dir="ltr">
   <head>
     <meta charset="UTF-8" />
-    <title>Example Capacitor App</title>
-    <meta
-      name="viewport"
-      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    />
+    <title>Scanner de documents — application de test</title>
+    <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0" />
     <meta name="format-detection" content="telephone=no" />
+    <link rel="stylesheet" href="./css/app.css" />
   </head>
   <body>
-    <main>
-      <h1>Capacitor Test Plugin Project</h1>
-      <p>
-        This project can be used to test out the functionality of your plugin. Nothing in the
-        <em>example-app/</em> folder will be published to npm when using this template, so you can create away!
+    <header class="app-header">
+      <h1>Scanner de documents</h1>
+      <p class="subtitle">
+        Application de test du plugin <code>@sumaris-net/capacitor-document-scanner</code> —
+        plateforme&nbsp;: <strong id="platform">?</strong>
       </p>
-      <label for="echoInput">Echo Text:</label>
-      <input type="text" id="echoInput" name="echoInput" value="Hello World!" />
-      <button onclick="testEcho()">Click Me!</button>
+    </header>
+
+    <main>
+      <!-- Availability and install -->
+      <section class="card" id="section-availability">
+        <h2>Disponibilité du scanner Google</h2>
+        <div class="row">
+          <button id="btn-check">Vérifier la disponibilité</button>
+          <button id="btn-install">Installer le scanner</button>
+          <span id="availability" class="status">Non vérifié</span>
+        </div>
+        <div class="row">
+          <progress id="install-progress" max="100" value="0" hidden></progress>
+          <span id="install-state" class="status"></span>
+        </div>
+      </section>
+
+      <!-- ML Kit scanner -->
+      <section class="card" id="section-mlkit">
+        <h2>Scanner Google (ML Kit)</h2>
+        <div class="row">
+          <label>Mode
+            <select id="scan-mode">
+              <option value="FULL">Complet (FULL)</option>
+              <option value="BASE_WITH_FILTER">Base avec filtres</option>
+              <option value="BASE">Base</option>
+            </select>
+          </label>
+          <label>Pages max <input id="scan-page-limit" type="number" min="1" max="100" value="5" /></label>
+          <label class="check"><input id="scan-gallery" type="checkbox" checked /> Import depuis la galerie</label>
+          <button id="btn-scan" class="primary">Scanner</button>
+        </div>
+        <p id="scan-status" class="status"></p>
+        <ul id="scan-pages" class="pages"></ul>
+      </section>
+
+      <!-- OpenCV fallback -->
+      <section class="card" id="section-opencv">
+        <h2>Secours OpenCV</h2>
+        <div class="row">
+          <button id="btn-camera" hidden>Photo ou galerie</button>
+          <label class="file-button">
+            Choisir une image
+            <input id="file-input" type="file" accept="image/*" />
+          </label>
+          <label>Image de test
+            <select id="fixture-select"><option value="">—</option></select>
+          </label>
+          <span id="source-info" class="status"></span>
+        </div>
+        <div class="row">
+          <button id="btn-detect">1. Détecter la page</button>
+          <label class="check"><input id="opt-a4" type="checkbox" /> Format A4</label>
+          <button id="btn-warp">2. Redresser</button>
+          <button id="btn-enhance">3. Améliorer</button>
+          <button id="btn-all" class="primary">Tout enchaîner</button>
+          <button id="btn-reset-corners">Coins = image entière</button>
+        </div>
+        <p id="detect-info" class="status"></p>
+        <div id="editor" class="editor" hidden>
+          <img id="editor-image" alt="Image source" />
+          <svg id="editor-overlay" class="overlay"><polygon id="editor-polygon" /></svg>
+          <div class="handle" data-index="0" title="Haut gauche"></div>
+          <div class="handle" data-index="1" title="Haut droit"></div>
+          <div class="handle" data-index="2" title="Bas droit"></div>
+          <div class="handle" data-index="3" title="Bas gauche"></div>
+        </div>
+        <p class="hint">Faites glisser les poignées (souris ou doigt) pour corriger les coins.</p>
+      </section>
+
+      <!-- Result -->
+      <section class="card" id="section-result" hidden>
+        <h2>Résultat</h2>
+        <div class="row">
+          <label>Zoom <input id="zoom" type="range" min="25" max="400" step="5" value="100" /></label>
+          <span id="zoom-value">100&nbsp;%</span>
+          <button id="btn-download">Télécharger</button>
+          <button id="btn-share">Partager</button>
+        </div>
+        <div class="row" id="flags"></div>
+        <div class="compare">
+          <figure>
+            <figcaption id="caption-before">Original</figcaption>
+            <div class="viewport" id="viewport-before"><img id="img-before" alt="Original" /></div>
+          </figure>
+          <figure>
+            <figcaption id="caption-after">Amélioré</figcaption>
+            <div class="viewport" id="viewport-after"><img id="img-after" alt="Amélioré" /></div>
+          </figure>
+        </div>
+        <table class="timings">
+          <thead>
+            <tr><th>Étape</th><th>Durée</th><th>Détail</th></tr>
+          </thead>
+          <tbody id="timings"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>Journal</h2>
+        <pre id="log"></pre>
+      </section>
     </main>
 
-    <script src="./js/example.js" type="module"></script>
+    <script src="./js/app.js" type="module"></script>
   </body>
 </html>

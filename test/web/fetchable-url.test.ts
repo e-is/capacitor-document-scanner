@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { toFetchableUrl } from '../../src/web';
+import { DocumentScannerWeb, toFetchableUrl } from '../../src/web';
 
 const platform = vi.hoisted(() => ({ value: 'web' }));
 
@@ -35,5 +35,19 @@ describe('toFetchableUrl', () => {
       'capacitor://localhost/_capacitor_file_/a.jpg',
     );
     expect(toFetchableUrl('blob:capacitor://localhost/1')).toBe('blob:capacitor://localhost/1');
+  });
+});
+
+describe('image read errors', () => {
+  it('names the image when it cannot be read (e.g. missing file on iOS: "Load failed")', async () => {
+    platform.value = 'ios';
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Load failed')));
+    try {
+      await expect(new DocumentScannerWeb().detectPage({ uri: 'file:///var/mobile/missing.jpg' })).rejects.toThrow(
+        'Cannot read the image file:///var/mobile/missing.jpg: Load failed',
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

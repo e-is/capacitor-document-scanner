@@ -21,7 +21,8 @@ Capacitor 8 plugin to scan paper documents (e.g. field forms filled in by hand),
 
 - **Android**: minSdk 24; the ML Kit scanner needs Google Play services and 1.7 GB of RAM (it works on Google Play
   emulator images). See [docs/android.md](docs/android.md).
-- **iOS**: iOS 15+, CocoaPods or Swift Package Manager; VisionKit needs a camera (not the simulator).
+- **iOS**: iOS 15+, CocoaPods or Swift Package Manager; VisionKit needs a camera: on the simulator it opens
+  but cannot capture (test on a device).
   See [docs/ios.md](docs/ios.md).
 - **Web and Electron**: browsers with WebAssembly; the reduced OpenCV.js build (2.5 MB) is served by the app.
   See [docs/web.md](docs/web.md).
@@ -425,8 +426,10 @@ Why the native document scanner (Google ML Kit on Android, VisionKit on iOS) can
 - `unsupported-platform`: web or Electron.
 - `play-services-missing` (Android): Google Play services are missing or too old (e.g. Huawei devices).
 - `module-not-installed` (Android): the scanner module is not downloaded yet: call `installScanner()`.
-- `unsupported-device`: the device cannot run the scanner (Android: less than 1.7 GB of RAM; iOS: no camera,
-  e.g. the simulator).
+- `unsupported-device`: the device cannot run the scanner (Android: less than 1.7 GB of RAM; iOS: VisionKit
+  reports the document camera as unsupported). The iOS simulator reports the scanner as available, but it
+  has no camera: the scanner opens but cannot capture (scanDocument() may also reject with an AVFoundation
+  error after a few seconds).
 
 <code>'unsupported-platform' | 'play-services-missing' | 'module-not-installed' | 'unsupported-device'</code>
 

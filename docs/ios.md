@@ -2,7 +2,7 @@
 
 | Method | Implementation |
 |--------|----------------|
-| `isScannerAvailable()` | Swift: `VNDocumentCameraViewController.isSupported` → `{ available: true }`, else `unsupported-device` (e.g. simulator, no camera) |
+| `isScannerAvailable()` | Swift: `VNDocumentCameraViewController.isSupported` → `{ available: true }`, else `unsupported-device` (no camera). The simulator reports `{ available: true }` and opens the scanner, but has no camera: it cannot capture, and may fail after a few seconds (`Scan failed: … AVFoundationErrorDomain error -11800`) |
 | `installScanner()` | Swift: resolves at once (VisionKit is part of iOS) |
 | `scanDocument()` | Swift: VisionKit document camera (`VNDocumentCameraViewController`) |
 | `detectPage()`, `warpPage()`, `enhancePage()` | the web implementation (OpenCV.js) in WKWebView, see [web.md](web.md) "iOS" |
@@ -42,4 +42,6 @@ crop, filters and multi-page capture, without any download.
   PDFKit and Capacitor (`scripts/ios/stubs/`) in the Swift container: syntax and types of our code only, not the real
   SDK signatures. Update the stubs when the code uses a new API.
 
-Not yet built with Xcode nor run on an iPhone (written and type-checked on Linux).
+Built with Xcode 16.3 (SPM and `pod lib lint`) and run on the iOS 18.4 simulator: native routing of the scanner
+methods, VisionKit scanner opening, OpenCV fallback on `capacitor://` and `file://` images (results matching the
+fixtures ground truth within 2 px). Not yet run on an iPhone (capture of real pages).

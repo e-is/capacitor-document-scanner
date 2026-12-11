@@ -21,4 +21,4 @@ See [docs/ios.md](../../docs/ios.md).
 - No Xcode on Linux: run `npm run typecheck:ios` (Swift container, stubs in `scripts/ios/stubs/`, warnings are
   errors) after every Swift change, and add to the stubs any new Apple/Capacitor API the code uses (same signature
   as the SDK). It does not replace `npm run verify:ios` on macOS nor a test on an iPhone (VisionKit needs a camera:
-  not the simulator).
+  on the simulator the scanner opens, but cannot capture and may fail with an AVFoundation error).

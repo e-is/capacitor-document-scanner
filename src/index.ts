@@ -5,8 +5,10 @@ import type { DocumentScannerPlugin } from './definitions';
 const loadWeb = () => import('./web').then((m) => new m.DocumentScannerWeb());
 
 /**
- * `ios`: there is no native iOS code; Capacitor only loads a JS implementation on a native platform when it is
- * registered for that platform, so the web implementation (OpenCV.js in WKWebView) is registered for iOS too.
+ * `ios`: the native plugin (Swift) only implements the scanner methods (`isScannerAvailable`, `installScanner`,
+ * `scanDocument`, listed in its `pluginMethods`); Capacitor sends the other methods (OpenCV fallback) to the JS
+ * implementation registered for the platform, so the web implementation (OpenCV.js in WKWebView) is registered for
+ * iOS too.
  * Electron (custom platform) falls back to `web` automatically.
  */
 const DocumentScanner = registerPlugin<DocumentScannerPlugin>('DocumentScanner', {

@@ -70,7 +70,10 @@ export class DocumentScannerWeb extends WebPlugin implements DocumentScannerPlug
 
 async function fetchImage(uri: string | undefined): Promise<Blob> {
   if (!uri) throw new Error('uri is required');
-  const response = await fetch(toFetchableUrl(uri));
+  // A network error (e.g. a missing file:// file on iOS: WebKit only says "Load failed") names the image
+  const response = await fetch(toFetchableUrl(uri)).catch((e: unknown) => {
+    throw Object.assign(new Error(`Cannot read the image ${uri}: ${(e as Error)?.message ?? e}`), { cause: e });
+  });
   if (!response.ok) throw new Error(`Cannot read the image ${uri}: HTTP ${response.status}`);
   return response.blob();
 }

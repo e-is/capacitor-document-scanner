@@ -1,6 +1,6 @@
 {
-  "appId": "com.example.plugin",
-  "appName": "example-app",
+  "appId": "net.sumaris.capacitor.documentscanner.example",
+  "appName": "Document Scanner test",
   "webDir": "dist",
   "plugins": {
     "SplashScreen": {

@@ -72,3 +72,7 @@ captures
 # Claude Code local files
 .claude/worktrees/
 .claude/settings.local.json
+
+# Generated build/test assets
+scripts/opencv-js/.work
+example-app/.public

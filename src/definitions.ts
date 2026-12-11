@@ -21,10 +21,7 @@ export interface Point {
  * @since 8.0.0
  */
 export type ScannerUnavailableReason =
-  | 'unsupported-platform'
-  | 'play-services-missing'
-  | 'module-not-installed'
-  | 'unsupported-device';
+  'unsupported-platform' | 'play-services-missing' | 'module-not-installed' | 'unsupported-device';
 
 /**
  * @since 8.0.0

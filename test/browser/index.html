@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>DocumentScanner web test harness</title>
+    <script type="importmap">
+      { "imports": { "@capacitor/core": "/node_modules/@capacitor/core/dist/index.js" } }
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      import { DocumentScanner, configureDocumentScannerWeb } from '/dist/esm/index.js';
+      import { getBackendKind } from '/dist/esm/web/client.js';
+
+      const params = new URLSearchParams(location.search);
+      configureDocumentScannerWeb({ opencvUrl: '/wasm/opencv.js', useWorker: params.get('worker') !== '0' });
+      window.DocumentScanner = DocumentScanner;
+      window.getBackendKind = getBackendKind;
+      window.harnessReady = true;
+    </script>
+  </body>
+</html>

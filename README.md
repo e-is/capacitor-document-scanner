@@ -35,6 +35,18 @@ The OpenCV fallback (`detectPage`, `warpPage`, `enhancePage`) runs with a reduce
 Another URL can be set with `configureDocumentScannerWeb({ opencvUrl })`. See [docs/web.md](docs/web.md) (worker,
 Vite, Content Security Policy, known limits). The ML Kit scanner is Android-only.
 
+**Android apps**: the web assets are copied into the APK, but Android uses the native OpenCV. Leave OpenCV.js out of
+the APK (2.5 MB) by adding its folder to the asset ignore pattern of `android/app/build.gradle`:
+
+```groovy
+android {
+    aaptOptions {
+        // Capacitor's default pattern + the web-only OpenCV.js folder
+        ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!<dir>document-scanner'
+    }
+}
+```
+
 ## API
 
 <docgen-index>

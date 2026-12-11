@@ -75,6 +75,11 @@ ObsFish plugin) resolve the **same** `org.opencv:opencv` artifact: the APK then 
 `libopencv_java4.so` per ABI (check with `unzip -l app-debug.apk | grep opencv`). Two different OpenCV artifacts
 would give duplicate `.so` files (build error, or `pickFirst` hiding a version mismatch).
 
+**OpenCV.js**: an app that copies `opencv.js` into its web assets should leave it out of the APK with
+`ignoreAssetsPattern` (`...:!<dir>document-scanner`, see the README): Android never loads it. Check with
+`unzip -l app-debug.apk | grep opencv.js` (nothing). After a change of the pattern, an incremental build keeps the
+same APK size (the removed entry leaves a gap): compare sizes on a clean build.
+
 ## Tests
 
 JDK 21 is required (`export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`); the default JDK 25 is not supported by

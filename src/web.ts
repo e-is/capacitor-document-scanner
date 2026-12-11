@@ -1,4 +1,4 @@
-import { WebPlugin } from '@capacitor/core';
+import { Capacitor, WebPlugin } from '@capacitor/core';
 
 import type {
   DetectPageOptions,
@@ -70,9 +70,20 @@ export class DocumentScannerWeb extends WebPlugin implements DocumentScannerPlug
 
 async function fetchImage(uri: string | undefined): Promise<Blob> {
   if (!uri) throw new Error('uri is required');
-  const response = await fetch(uri);
+  const response = await fetch(toFetchableUrl(uri));
   if (!response.ok) throw new Error(`Cannot read the image ${uri}: HTTP ${response.status}`);
   return response.blob();
+}
+
+/**
+ * On iOS (web implementation in WKWebView), native files (`file://` URIs or absolute paths, e.g. the `path` of a
+ * `@capacitor/camera` photo) are not readable by `fetch`: serve them through the Capacitor scheme.
+ */
+export function toFetchableUrl(uri: string): string {
+  if (Capacitor.isNativePlatform() && (uri.startsWith('file://') || uri.startsWith('/'))) {
+    return Capacitor.convertFileSrc(uri);
+  }
+  return uri;
 }
 
 function toImageResult(result: ImageBlobResult): ImageResult {

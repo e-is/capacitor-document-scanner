@@ -24,12 +24,25 @@ let ready: Promise<{ cv: OpenCV }> | undefined;
 function load(opencvUrl: string): Promise<{ cv: OpenCV }> {
   if (!ready) {
     ready = Promise.resolve().then(() => {
+      checkWorkerSupport();
       // OpenCV.js UMD wrapper: in a worker, it sets `self.cv`
       scope.importScripts(opencvUrl);
       return whenOpenCVReady(scope.cv);
     });
   }
   return ready;
+}
+
+/**
+ * Images are decoded and encoded with createImageBitmap + OffscreenCanvas 2D, missing in workers of older browsers
+ * (e.g. Safari / iOS before 16.4): fail the init, so that the client falls back to the main thread.
+ */
+function checkWorkerSupport(): void {
+  const ok =
+    typeof createImageBitmap === 'function' &&
+    typeof OffscreenCanvas !== 'undefined' &&
+    !!new OffscreenCanvas(1, 1).getContext('2d');
+  if (!ok) throw new Error('createImageBitmap or OffscreenCanvas 2D is not available in workers');
 }
 
 scope.onmessage = async (event: MessageEvent) => {

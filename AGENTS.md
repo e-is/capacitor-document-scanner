@@ -5,7 +5,7 @@ Capacitor plugin to scan paper documents:
 - **Google ML Kit document scanner** on Android when available (code derived from Capawesome
   `@capacitor-mlkit/document-scanner`, see [docs/upstream-mlkit.md](docs/upstream-mlkit.md));
 - **OpenCV fallback** (`detectPage`, `warpPage`, `enhancePage`): native OpenCV on Android, OpenCV.js (WebAssembly)
-  on the web, iOS and Electron (no native iOS code: Capacitor uses the web implementation).
+  on the web, iOS and Electron (no native iOS code: the web implementation is registered for `ios` too, see docs/web.md "iOS").
 
 Main consumer: the SUMARiS app (`sumaris-app`, Angular 21 + Ionic 8 + Capacitor 8), which also uses native OpenCV
 in its ObsFish plugin: both must use **the same OpenCV version** (`opencvVersion` in the app `variables.gradle`).

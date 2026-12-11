@@ -40,6 +40,19 @@ class WorkerBackend implements Backend {
   }
 
   static async create(opencvUrl: string): Promise<WorkerBackend> {
+    // OpenCV.js is fetched by the main thread and handed to the worker as a blob: URL, so that the worker never
+    // requests the app's own scheme (e.g. capacitor:// in iOS WKWebView, not always served to workers).
+    const response = await fetch(opencvUrl);
+    if (!response.ok) throw new Error(`Cannot load OpenCV.js from ${opencvUrl}: HTTP ${response.status}`);
+    const opencvBlobUrl = URL.createObjectURL(await response.blob());
+    try {
+      return await WorkerBackend.start(opencvBlobUrl);
+    } finally {
+      URL.revokeObjectURL(opencvBlobUrl); // already evaluated by importScripts (or failed)
+    }
+  }
+
+  private static async start(opencvUrl: string): Promise<WorkerBackend> {
     const url = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: 'text/javascript' }));
     let worker: Worker;
     try {

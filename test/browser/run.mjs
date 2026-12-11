@@ -12,11 +12,18 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const GT = JSON.parse(fs.readFileSync(path.join(ROOT, 'test/fixtures/ground-truth.json'), 'utf8'));
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png' };
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.json': 'application/json',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+};
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -33,7 +40,13 @@ const server = http.createServer((req, res) => {
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// BROWSER=webkit: Safari's engine (iOS runs the web implementation in WKWebView)
+const browserName = process.env.BROWSER ?? 'chromium';
+const browser =
+  browserName === 'webkit'
+    ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {})
+    : await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+console.log(`Browser: ${browserName} ${browser.version()}`);
 let failures = 0;
 const check = (ok, message) => {
   if (!ok) failures++;
@@ -50,7 +63,12 @@ try {
     console.log(`\n# ${worker ? 'Web Worker' : 'main thread'}`);
     const availability = await page.evaluate(() => window.DocumentScanner.isScannerAvailable());
     check(availability.available === false && availability.reason === 'unsupported-platform', 'isScannerAvailable');
-    const scanError = await page.evaluate(() => window.DocumentScanner.scanDocument().then(() => 'resolved', (e) => e.code));
+    const scanError = await page.evaluate(() =>
+      window.DocumentScanner.scanDocument().then(
+        () => 'resolved',
+        (e) => e.code,
+      ),
+    );
     check(scanError === 'UNAVAILABLE', `scanDocument rejects with UNAVAILABLE (${scanError})`);
 
     for (const [file, gt] of Object.entries(GT)) {
@@ -89,7 +107,8 @@ try {
       if (r.warp) {
         const exp = gt.warp;
         check(
-          r.warp.blobUrl && (!exp || (Math.abs(r.warp.width - exp.width) <= 1 && Math.abs(r.warp.height - exp.height) <= 1)),
+          r.warp.blobUrl &&
+            (!exp || (Math.abs(r.warp.width - exp.width) <= 1 && Math.abs(r.warp.height - exp.height) <= 1)),
           `${file}: warpPage ${r.warp.width}x${r.warp.height}`,
         );
         const q = r.enhance.quality;
@@ -97,7 +116,10 @@ try {
         for (const flag of ['blurry', 'glare', 'tooSmall']) {
           if (gt.flags?.[flag] !== undefined && q[flag] !== gt.flags[flag]) flagsOk = false;
         }
-        check(flagsOk, `${file}: enhancePage sharpness ${q.sharpness.toFixed(0)} glare ${q.glareRatio.toFixed(3)} tooSmall ${q.tooSmall} (${ms} ms)`);
+        check(
+          flagsOk,
+          `${file}: enhancePage sharpness ${q.sharpness.toFixed(0)} glare ${q.glareRatio.toFixed(3)} tooSmall ${q.tooSmall} (${ms} ms)`,
+        );
       }
     }
     const kind = await page.evaluate(() => window.getBackendKind());

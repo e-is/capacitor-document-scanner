@@ -248,9 +248,9 @@ removeAllListeners() => any
 
 #### DetectPageOptions
 
-| Prop      | Type                | Description                                                                                                                  |
-| --------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| **`uri`** | <code>string</code> | The image to analyse. Native: `file://` or `content://` URI, or absolute file path. Web: `blob:`, `data:` or `http(s):` URL. |
+| Prop      | Type                | Description                                                                                                                                                                                                                           |
+| --------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`uri`** | <code>string</code> | The image to analyse. Android: `file://` or `content://` URI, or absolute file path. iOS: `file://` URI or absolute file path (served through `Capacitor.convertFileSrc()`), or any web URL. Web: `blob:`, `data:` or `http(s):` URL. |
 
 
 #### DetectPageResult
@@ -289,11 +289,11 @@ A point, in pixels of the image it refers to (origin: top-left corner, after EXI
 
 An image written by the plugin.
 
-| Prop         | Type                | Description                                                                                           |
-| ------------ | ------------------- | ----------------------------------------------------------------------------------------------------- |
-| **`uri`**    | <code>string</code> | Native: `file://` URI in the app cache directory. Web: `blob:` URL (revoke it when no longer needed). |
-| **`width`**  | <code>number</code> |                                                                                                       |
-| **`height`** | <code>number</code> |                                                                                                       |
+| Prop         | Type                | Description                                                                                                    |
+| ------------ | ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **`uri`**    | <code>string</code> | Android: `file://` URI in the app cache directory. Web and iOS: `blob:` URL (revoke it when no longer needed). |
+| **`width`**  | <code>number</code> |                                                                                                                |
+| **`height`** | <code>number</code> |                                                                                                                |
 
 
 #### EnhancePageOptions

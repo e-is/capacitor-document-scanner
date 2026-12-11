@@ -93,6 +93,24 @@ Call it before the first image call. A Content Security Policy needs `worker-src
   the installed Chromium revision; do not run `playwright install` blindly.
 - Test app: `cd example-app && npm install && npm start` (see the `test-app` skill).
 
+## iOS
+
+There is no native iOS code: the web implementation runs in WKWebView. Capacitor only loads a JS implementation on
+a native platform when it is registered **for that platform**, so `src/index.ts` registers it for `web` and `ios`
+(Electron, a custom platform, falls back to `web` by itself).
+
+- Inputs: `file://` URIs and absolute paths (e.g. the `uri`/`path` of a `@capacitor/camera` photo) are converted
+  with `Capacitor.convertFileSrc()` (`toFetchableUrl()` in `src/web.ts`); `capacitor://` and `blob:` URLs are read
+  as is. Outputs are `blob:` URLs, as on the web.
+- OpenCV.js is fetched by the main thread and given to the worker as a `blob:` URL: the worker never requests
+  `capacitor://` itself.
+- The worker needs `createImageBitmap` and `OffscreenCanvas` 2D (Safari 16.4+); on older iOS its init fails and
+  the client runs OpenCV.js on the main thread (slower UI, same results).
+- Serve `opencv.js` in the iOS app too (same web assets): unlike Android, iOS uses it.
+- Tested with Playwright WebKit (`BROWSER=webkit npm run test:browser`, both backends). If the installed Playwright
+  expects another WebKit revision, pass an installed one: `WEBKIT_PATH=~/.cache/ms-playwright/webkit-<rev>/pw_run.sh`.
+  Not yet run on a real iPhone.
+
 ## Known limits
 
 - Detection needs some contrast between the page and the background. A white page on a white or very light

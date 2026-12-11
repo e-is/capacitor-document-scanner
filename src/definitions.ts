@@ -119,7 +119,8 @@ export interface ScanDocumentResult {
 export interface DetectPageOptions {
   /**
    * The image to analyse.
-   * Native: `file://` or `content://` URI, or absolute file path.
+   * Android: `file://` or `content://` URI, or absolute file path.
+   * iOS: `file://` URI or absolute file path (served through `Capacitor.convertFileSrc()`), or any web URL.
    * Web: `blob:`, `data:` or `http(s):` URL.
    */
   uri: string;
@@ -193,7 +194,7 @@ export interface WarpPageOptions {
  */
 export interface ImageResult {
   /**
-   * Native: `file://` URI in the app cache directory. Web: `blob:` URL (revoke it when no longer needed).
+   * Android: `file://` URI in the app cache directory. Web and iOS: `blob:` URL (revoke it when no longer needed).
    */
   uri: string;
   width: number;

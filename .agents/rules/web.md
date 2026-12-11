@@ -37,6 +37,9 @@ See [docs/web.md](../../docs/web.md) for the files, the worker and how apps serv
 - EXIF: `createImageBitmap(blob, { imageOrientation: 'from-image' })`, applied once.
 - A Blob-URL worker needs an **absolute** `importScripts` URL; the default OpenCV.js URL
   `assets/document-scanner/opencv.js` is resolved against `document.baseURI`.
+- iOS runs this code in WKWebView: keep it registered for `ios` in `src/index.ts`, convert native file URIs
+  (`toFetchableUrl`), never let the worker fetch the app's own scheme, and run `BROWSER=webkit npm run test:browser`
+  after a change (see docs/web.md "iOS").
 - Constants and steps follow `docs/algorithm.md` (see `algorithm-parity`).
 
 ### Fixtures

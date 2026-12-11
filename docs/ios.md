@@ -30,8 +30,8 @@ crop, filters and multi-page capture, without any download.
 ## App setup
 
 - `NSCameraUsageDescription` in `Info.plist`.
-- CocoaPods: `pod 'SumarisNetCapacitorDocumentScanner'` (added by `npx cap sync ios`); Swift Package Manager:
-  `Package.swift` (product `SumarisNetCapacitorDocumentScanner`). Frameworks: VisionKit, PDFKit. iOS 15+.
+- CocoaPods: `pod 'EIsCapacitorDocumentScanner'` (added by `npx cap sync ios`); Swift Package Manager:
+  `Package.swift` (product `EIsCapacitorDocumentScanner`). Frameworks: VisionKit, PDFKit. iOS 15+.
 - Serve `opencv.js` in the web assets (fallback).
 
 ## Build and checks

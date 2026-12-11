@@ -1,5 +1,5 @@
 {
-  "name": "@sumaris-net/capacitor-document-scanner",
+  "name": "@e-is/capacitor-document-scanner",
   "version": "8.0.0",
   "description": "Capacitor plugin to scan paper documents: Google ML Kit (Android) and VisionKit (iOS) document scanners, with an OpenCV fallback (native Android and WebAssembly)",
   "main": "dist/plugin.cjs.js",
@@ -12,7 +12,7 @@
     "android/proguard-rules.pro",
     "ios/Sources/",
     "Package.swift",
-    "SumarisNetCapacitorDocumentScanner.podspec",
+    "EIsCapacitorDocumentScanner.podspec",
     "dist/",
     "wasm/",
     "NOTICE"
@@ -41,7 +41,7 @@
   ],
   "scripts": {
     "verify": "npm run verify:ios && npm run verify:android && npm run verify:web",
-    "verify:ios": "xcodebuild -scheme SumarisNetCapacitorDocumentScanner -destination generic/platform=iOS",
+    "verify:ios": "xcodebuild -scheme EIsCapacitorDocumentScanner -destination generic/platform=iOS",
     "typecheck:ios": "scripts/ios/typecheck.sh",
     "verify:android": "cd android && ./gradlew clean build test && cd ..",
     "verify:web": "npm run build",

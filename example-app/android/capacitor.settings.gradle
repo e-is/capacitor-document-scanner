@@ -8,5 +8,5 @@ project(':capacitor-app').projectDir = new File('../node_modules/@capacitor/app/
 include ':capacitor-camera'
 project(':capacitor-camera').projectDir = new File('../node_modules/@capacitor/camera/android')
 
-include ':sumaris-net-capacitor-document-scanner'
-project(':sumaris-net-capacitor-document-scanner').projectDir = new File('../../android')
+include ':e-is-capacitor-document-scanner'
+project(':e-is-capacitor-document-scanner').projectDir = new File('../../android')

@@ -1,4 +1,4 @@
-# AI agents guide — @sumaris-net/capacitor-document-scanner
+# AI agents guide — @e-is/capacitor-document-scanner
 
 Capacitor plugin to scan paper documents, on Android, iOS, the web and Electron:
 

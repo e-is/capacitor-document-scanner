@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "SumarisNetCapacitorDocumentScanner",
+    name: "EIsCapacitorDocumentScanner",
     platforms: [.iOS(.v15)],
     products: [
         .library(
-            name: "SumarisNetCapacitorDocumentScanner",
+            name: "EIsCapacitorDocumentScanner",
             targets: ["DocumentScannerPlugin"])
     ],
     dependencies: [

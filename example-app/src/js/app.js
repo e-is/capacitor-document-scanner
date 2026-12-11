@@ -1,7 +1,7 @@
-// Test app of @sumaris-net/capacitor-document-scanner (UI in French, code in English).
+// Test app of @e-is/capacitor-document-scanner (UI in French, code in English).
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
-import { DocumentScanner, ScannerInstallState } from '@sumaris-net/capacitor-document-scanner';
+import { DocumentScanner, ScannerInstallState } from '@e-is/capacitor-document-scanner';
 
 const $ = (id) => document.getElementById(id);
 const isNative = Capacitor.isNativePlatform();

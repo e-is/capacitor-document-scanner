@@ -1,6 +1,6 @@
 ---
 name: release
-description: "Release the plugin with scripts/release.sh: version (major = Capacitor), CHANGELOG, checks, npm publication of @sumaris-net/capacitor-document-scanner (dist-tags cap<N> and latest), git tag x.y.z, GitHub release. Use when asked to release or publish the plugin."
+description: "Release the plugin with scripts/release.sh: version (major = Capacitor), CHANGELOG, checks, npm publication of @e-is/capacitor-document-scanner (dist-tags cap<N> and latest), git tag x.y.z, GitHub release. Use when asked to release or publish the plugin."
 ---
 
 # Release

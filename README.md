@@ -1,4 +1,4 @@
-# @sumaris-net/capacitor-document-scanner
+# @e-is/capacitor-document-scanner
 
 Capacitor 8 plugin to scan paper documents (e.g. field forms filled in by hand), on **every Capacitor platform**:
 
@@ -35,7 +35,7 @@ The plugin major version follows the Capacitor major version:
 
 | Capacitor | Plugin | Install | Requirements | Branch |
 |-----------|--------|---------|--------------|--------|
-| 8 | 8.x | `npm install @sumaris-net/capacitor-document-scanner@cap8` | Android: JDK 21, `minSdkVersion` 24, `compileSdkVersion` 36; iOS 15 | `main` |
+| 8 | 8.x | `npm install @e-is/capacitor-document-scanner@cap8` | Android: JDK 21, `minSdkVersion` 24, `compileSdkVersion` 36; iOS 15 | `main` |
 
 Older majors, when they exist, are maintained on their own branch (`v<major>.x`); fixes are made on the oldest
 supported branch, then merged forward.
@@ -43,14 +43,14 @@ supported branch, then merged forward.
 ## Install
 
 ```bash
-npm install @sumaris-net/capacitor-document-scanner
+npm install @e-is/capacitor-document-scanner
 npx cap sync
 ```
 
 ## Usage
 
 ```ts
-import { DocumentScanner } from '@sumaris-net/capacitor-document-scanner';
+import { DocumentScanner } from '@e-is/capacitor-document-scanner';
 
 const { available, reason } = await DocumentScanner.isScannerAvailable();
 if (!available && reason === 'module-not-installed') await DocumentScanner.installScanner(); // Android
@@ -102,7 +102,7 @@ The OpenCV fallback runs with a reduced OpenCV.js build shipped in `wasm/opencv.
 `assets/document-scanner/opencv.js` by default. For Angular (`angular.json`, build `assets`):
 
 ```json
-{ "glob": "opencv.js", "input": "node_modules/@sumaris-net/capacitor-document-scanner/wasm", "output": "assets/document-scanner" }
+{ "glob": "opencv.js", "input": "node_modules/@e-is/capacitor-document-scanner/wasm", "output": "assets/document-scanner" }
 ```
 
 Another URL can be set with `configureDocumentScannerWeb({ opencvUrl })`. A Content Security Policy (e.g. Electron)

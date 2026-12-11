@@ -55,7 +55,7 @@ Default URL: `assets/document-scanner/opencv.js`, resolved against `document.bas
 ```json
 {
   "glob": "opencv.js",
-  "input": "node_modules/@sumaris-net/capacitor-document-scanner/wasm",
+  "input": "node_modules/@e-is/capacitor-document-scanner/wasm",
   "output": "assets/document-scanner"
 }
 ```
@@ -68,7 +68,7 @@ Copy the file into the public dir (e.g. with `vite-plugin-static-copy`, or a sma
 ### Other location (CDN, sub-path)
 
 ```ts
-import { configureDocumentScannerWeb } from '@sumaris-net/capacitor-document-scanner';
+import { configureDocumentScannerWeb } from '@e-is/capacitor-document-scanner';
 
 configureDocumentScannerWeb({
   opencvUrl: '/static/opencv/opencv.js', // relative URLs are resolved against document.baseURI

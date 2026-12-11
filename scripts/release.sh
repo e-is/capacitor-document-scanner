@@ -183,7 +183,7 @@ npm run lint || exit 1
 npm test || exit 1
 # Package content: the native code, the OpenCV.js build and the docs, nothing from test/ nor example-app/
 pack_files=$(npm pack --dry-run --json 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s)[0].files.map(f=>f.path).join('\n')))") || exit 1
-for f in dist/plugin.js android/build.gradle wasm/opencv.js Package.swift SumarisNetCapacitorDocumentScanner.podspec \
+for f in dist/plugin.js android/build.gradle wasm/opencv.js Package.swift EIsCapacitorDocumentScanner.podspec \
   ios/Sources/DocumentScannerPlugin/DocumentScannerPlugin.swift LICENSE NOTICE README.md; do
   grep -qx "$f" <<< "$pack_files" || { echo ">> Missing from the npm package: $f"; exit 1; }
 done

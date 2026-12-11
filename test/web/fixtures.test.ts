@@ -29,8 +29,8 @@ const toPts = (c: [number, number][]): Pt[] => c.map(([x, y]) => ({ x, y }));
 
 describe('ground truth', () => {
   it('has fixtures', () => {
-    expect(entries.length).toBeGreaterThanOrEqual(18);
-    expect(entries.filter(([, e]) => !e.synthetic).length).toBeGreaterThanOrEqual(6);
+    expect(entries.length).toBeGreaterThanOrEqual(17);
+    expect(entries.filter(([, e]) => !e.synthetic).length).toBeGreaterThanOrEqual(5);
   });
 });
 

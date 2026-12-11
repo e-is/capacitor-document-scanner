@@ -12,7 +12,7 @@ Reference: `sumaris-app`, branch `feature/document-scanner` (`src/app/photo/docu
 
 | Where | What |
 |-------|------|
-| `package.json` | `@e-is/capacitor-document-scanner` (`^8.x` from npm, `@cap8`; or `file:../capacitor-document-scanner` for a local plugin) |
+| `package.json` | `@e-is/capacitor-document-scanner` (`^8.x` from npm, `@cap8`; or `file:../../divers/capacitor-document-scanner` (path of the plugin checkout, relative to the app) for a local plugin) |
 | `capacitor.config.ts` | when the app uses `includePlugins`: list the plugin for **android and ios**, else `cap sync` silently skips it |
 | `android/variables.gradle` | `opencvVersion = '4.12.0'` (same as the plugin and every other OpenCV user of the app: one `libopencv_java4.so` per ABI) |
 | `android/app/build.gradle` | `aaptOptions.ignoreAssetsPattern` + `:!<dir>document-scanner`: OpenCV.js is web-only (README) |

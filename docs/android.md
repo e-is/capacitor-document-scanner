@@ -15,7 +15,7 @@ Two independent parts behind one Capacitor plugin:
 | `DocumentScannerPlugin` | Capacitor bridge (`@CapacitorPlugin(name = "DocumentScanner")`): option parsing, results, event `scannerInstallProgress`, single-thread executor for the OpenCV methods | `DocumentScannerPlugin.java` |
 | `MlKitScanner` | ML Kit: availability checks, module install (resolves on `STATE_COMPLETED`), scan intent | `DocumentScanner.java` (+ the `*ResultCallback` interfaces, now nested) |
 | `ModuleInstallProgressListener` | `InstallStatusListener` → progress (0–100) | `ModuleInstallProgressListener.java` |
-| `DeviceRequirements` | Pure functions: RAM threshold, emulator heuristic (JVM unit tested) | — |
+| `DeviceRequirements` | Pure functions: RAM threshold (JVM unit tested) | — |
 | `ImageLoader` | OpenCV init (`OpenCVLoader.initLocal()`, once), decode (`file://`, `content://`, absolute path), EXIF orientation (`ExifInterface`), JPEG output to `getCacheDir()/document-scanner/` (returns `file://` URIs) | — |
 | `PageDetector` | `detectPage` (algorithm.md §1) | — |
 | `PageWarper` | `warpPage` (algorithm.md §2) | — |
@@ -51,11 +51,8 @@ Checks in this order; the first failing one gives the `reason`:
 
 1. `GoogleApiAvailability.isGooglePlayServicesAvailable() != SUCCESS` → `play-services-missing`
    (no or outdated Play services, e.g. Huawei devices).
-2. Device → `unsupported-device`:
-   - emulator: `Build.FINGERPRINT`, `HARDWARE`, `PRODUCT` or `MODEL` contains `generic`, `emulator`, `ranchu`,
-     `goldfish` or `sdk_gphone` (the ML Kit document scanner does not work on emulators);
-   - total RAM (`ActivityManager.MemoryInfo.totalMem`) < 1.7 GB (decimal: 1 700 000 000 bytes, so that "2 GB"
-     devices reporting ~1.8 GB pass).
+2. Total RAM (`ActivityManager.MemoryInfo.totalMem`) < 1.7 GB → `unsupported-device` (decimal: 1 700 000 000
+   bytes, so that "2 GB" devices reporting ~1.8 GB pass).
 3. `ModuleInstallClient.areModulesAvailable(scanner) == false` → `module-not-installed` (call `installScanner()`).
 
 Otherwise `{ available: true }`. `installScanner()` emits `scannerInstallProgress` `{ state, progress }` and resolves
@@ -116,10 +113,8 @@ npm run verify:android           # = cd android && ./gradlew clean build test (J
 - Any x86_64 system image works for the OpenCV tests (the OpenCV AAR ships x86, x86_64, armeabi-v7a, arm64-v8a).
   Headless: `emulator -avd <name> -no-window -no-audio -no-boot-anim`, then wait for
   `adb shell getprop sys.boot_completed` = 1.
-- `isScannerAvailable()` returns `unsupported-device` on emulators (heuristic). However, on a recent **Google
-  Play** system image (`Medium_Tablet_Android_16`, API 36), `installScanner()` completes and `scanDocument()` works
-  (camera virtual scene and gallery import), so the scanner itself can be tried there by calling `scanDocument()`
-  directly. Still test cancel, multi-page and `appRestoredResult` (Developer options → "Don't keep activities") on
+- The ML Kit scanner **works on Google Play system images** (`Medium_Tablet_Android_16`, API 36: install, camera
+  virtual scene, gallery import). Emulators without Play services report `play-services-missing`. Still test cancel, multi-page and `appRestoredResult` (Developer options → "Don't keep activities") on
   a real device with Google Play services.
 - `enhancePage` on a page already cleaned by ML Kit reports `glare: true` (the paper is pure white: the glare
   heuristic counts it).

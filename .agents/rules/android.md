@@ -23,7 +23,7 @@ See [docs/android.md](../../docs/android.md) for the classes. Package `net.sumar
 
 ### Code
 
-- Keep pure logic (corner ordering, warp size, percentiles, Canny thresholds, device checks) in classes without
+- Keep pure logic (corner ordering, warp size, percentiles, Canny thresholds, RAM check) in classes without
   Android dependency (`PageGeometry`, `DeviceRequirements`): they are JVM-testable.
 - OpenCV: `OpenCVLoader.initLocal()` once; run OpenCV work on the plugin executor, never on the main thread;
   `release()` every `Mat` in `finally`.
@@ -36,8 +36,9 @@ See [docs/android.md](../../docs/android.md) for the classes. Package `net.sumar
 
 ### Emulator and devices
 
-- The ML Kit document scanner **never works on emulators** (`isScannerAvailable` → `unsupported-device`; Play
-  images have `sdk_gphone` fingerprints and `ranchu` hardware): test it on a real device with Google Play.
+- The ML Kit document scanner works on emulators with a **Google Play** system image (install, virtual camera scene,
+  gallery import); without Play services → `play-services-missing`. Still test cancel, multi-page and
+  `appRestoredResult` ("Don't keep activities") on a real device.
 - The OpenCV fallback works on emulators.
 - Debug builds: call the plugin from a shell through the WebView DevTools socket
   (`adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>` + CDP `Runtime.evaluate`).

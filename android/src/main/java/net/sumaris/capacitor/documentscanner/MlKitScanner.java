@@ -10,7 +10,6 @@ package net.sumaris.capacitor.documentscanner;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
@@ -139,16 +138,11 @@ public class MlKitScanner {
     }
 
     public static boolean isDeviceSupported(Context context) {
-        if (isEmulator()) return false;
         ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         if (activityManager == null) return true;
         ActivityManager.MemoryInfo memoryInfo = new ActivityManager.MemoryInfo();
         activityManager.getMemoryInfo(memoryInfo);
         return DeviceRequirements.hasEnoughRam(memoryInfo.totalMem);
-    }
-
-    public static boolean isEmulator() {
-        return DeviceRequirements.isEmulator(Build.FINGERPRINT, Build.HARDWARE, Build.PRODUCT, Build.MODEL);
     }
 
     /** Download the scanner module; the callback is called when the install is completed (or failed/cancelled). */

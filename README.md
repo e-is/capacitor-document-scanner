@@ -339,7 +339,7 @@ Why the Google ML Kit document scanner cannot be used.
 - `unsupported-platform`: not Android (web, Electron, iOS).
 - `play-services-missing`: Google Play services are missing or too old (e.g. Huawei devices).
 - `module-not-installed`: the scanner module is not downloaded yet: call `installScanner()`.
-- `unsupported-device`: the device cannot run the scanner (less than 1.7 GB of RAM, emulator...).
+- `unsupported-device`: the device cannot run the scanner (less than 1.7 GB of RAM).
 
 <code>'unsupported-platform' | 'play-services-missing' | 'module-not-installed' | 'unsupported-device'</code>
 
